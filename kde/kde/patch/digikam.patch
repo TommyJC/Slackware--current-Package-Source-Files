@@ -1,3 +1,7 @@
+cat $CWD/patch/digikam/disable-aesthetic-detector.patch | patch -p1 --verbose || { touch ${SLACK_KDE_BUILD_DIR}/${PKGNAME}.failed ; continue ; }
 cat $CWD/patch/digikam/opencv-5.patch | patch -p1 --verbose || { touch ${SLACK_KDE_BUILD_DIR}/${PKGNAME}.failed ; continue ; }
-cat $CWD/patch/digikam/17614e3fd6db5999cb14830192d5265cf8be6e27.patch | patch -p1 --verbose || { touch ${SLACK_KDE_BUILD_DIR}/${PKGNAME}.failed ; continue ; }
-cat $CWD/patch/digikam/disable-aesthetic-detector.patch opencv-5.patch | patch -p1 --verbose || { touch ${SLACK_KDE_BUILD_DIR}/${PKGNAME}.failed ; continue ; }
+
+# Fix for 32-bit size:
+if [ "$ARCH" = "i686" ]; then
+  sed -i "s/1040/1036/g" core/libs/pgfutils/libpgf/PGFtypes.h
+fi

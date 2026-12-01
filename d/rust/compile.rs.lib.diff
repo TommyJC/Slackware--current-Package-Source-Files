@@ -1,0 +1,11 @@
+--- ./src/bootstrap/src/core/build_steps/compile.rs.orig	2026-11-29 18:01:26.098064473 -0600
++++ ./src/bootstrap/src/core/build_steps/compile.rs	2026-11-29 18:03:40.297847821 -0600
+@@ -811,7 +811,7 @@
+                 let _ = fs::remove_dir_all(sysroot.join("lib/rustlib/src/rust"));
+             }
+ 
+-            builder.cp_link_r(&builder.initial_sysroot.join("lib"), &sysroot.join("lib"));
++            builder.cp_link_r(&builder.initial_sysroot.join("lib/rustlib"), &sysroot.join("lib/rustlib"));
+         } else {
+             if builder.download_rustc() {
+                 // Ensure there are no CI-rustc std artifacts.

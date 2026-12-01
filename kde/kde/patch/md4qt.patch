@@ -1,0 +1,1 @@
+cat $CWD/patch/md4qt/shared-library.patch | patch -p1 --verbose || { touch ${SLACK_KDE_BUILD_DIR}/${PKGNAME}.failed ; continue ; }

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright 2005-2025  Patrick J. Volkerding, Sebeka, Minnesota, USA
+# Copyright 2005-2026  Patrick J. Volkerding, Sebeka, Minnesota, USA
 # All rights reserved.
 #
 # Redistribution and use of this script, with or without modification, is
@@ -24,7 +24,10 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=shadow
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.xz | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-7}
+BUILD=${BUILD:-1}
+
+# By default, use the shadow version of /bin/su:
+SHIP_SU=${SHIP_SU:-YES}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -67,19 +70,6 @@ rm -rf shadow-$VERSION
 tar xvf $CWD/shadow-$VERSION.tar.xz || exit 1
 cd shadow-$VERSION
 
-# Choose correct options depending on whether PAM is installed:
-if [ -L /lib${LIBDIRSUFFIX}/libpam.so.? ]; then
-  PAM_OPTIONS="--with-libpam"
-  unset SHADOW_OPTIONS
-  # By default, use the shadow version of /bin/su:
-  SHIP_SU=${SHIP_SU:-YES}
-else
-  unset PAM_OPTIONS
-  SHADOW_OPTIONS="--enable-shadowgrp --without-libcrack"
-  # By default, use the shadow version of /bin/su:
-  SHIP_SU=${SHIP_SU:-YES}
-fi
-
 # Apply some patches taken from the svn trunk that
 # fix some of the more serious bugs in 4.1.4.3:
 for patch in $CWD/patches/*.diff.gz ; do
@@ -90,16 +80,11 @@ done
 # It's not likely that root is going to try to inject commands back into
 # the user's shell to hack it, and the unnecessary restriction is causing
 # breakage:
-zcat $CWD/shadow.CVE-2005-4890.relax.diff.gz | patch -p1 --verbose || exit 1
+cat $CWD/shadow.CVE-2005-4890.relax.diff | patch -p1 --verbose || exit 1
 
 # Even if gethostname() returns the FQDN (long hostname), just display the
 # short version up to the first '.' on the login prompt:
-zcat $CWD/shadow.login.display.short.hostname.diff.gz | patch -p1 --verbose || exit 1
-
-# Add missing file:
-if [ ! -r man/login.defs.d/HOME_MODE.xml ]; then
-  zcat $CWD/HOME_MODE.xml.gz > man/login.defs.d/HOME_MODE.xml
-fi
+cat $CWD/shadow.login.display.short.hostname.diff | patch -p1 --verbose || exit 1
 
 chown -R root:root .
 find . \
@@ -130,13 +115,12 @@ CFLAGS="$SLKCFLAGS" \
   --with-libbsd=no \
   --with-bcrypt \
   --with-yescrypt \
-  $SHADOW_OPTIONS \
-  $PAM_OPTIONS \
+  --with-libpam \
   --build=$ARCH-slackware-linux
 
 #  --enable-utmpx   # defaults to 'no'
 
-make $NUMJOBS || exit 1
+make $NUMJOBS || make || exit 1
 make install DESTDIR=$PKG || exit 1
 
 # Don't ship .la files:
@@ -144,7 +128,7 @@ rm -f $PKG/{,usr/}lib${LIBDIRSUFFIX}/*.la
 
 # Fix user group = 100:
 mkdir -p $PKG/etc/default
-zcat $CWD/useradd.gz > $PKG/etc/default/useradd
+cat $CWD/useradd.default > $PKG/etc/default/useradd
 mv $PKG/etc/default/useradd $PKG/etc/default/useradd.new
 
 # Put some stuff back in "old" locations and make symlinks for compat
@@ -160,39 +144,32 @@ mkdir -p $PKG/bin $PKG/sbin
 )
 mv $PKG/usr/sbin/nologin $PKG/sbin/nologin
 
-if [ ! -z "$PAM_OPTIONS" ]; then
-  # Don't ship the login utilities. We'll be using the ones from util-linux:
-  for file in /bin/login /sbin/runuser /usr/bin/chfn /usr/bin/chsh ; do
-    rm -f $PKG${file}
-  done
-  # Also remove the man pages for the above utilities:
-  for manpage in chfn.1 chsh.1 login.1 runuser.1 ; do
-    find $PKG/usr/man -name $manpage -exec rm -f "{}" \;
-  done
-  # Install config files in /etc/pam.d/. We'll use our own copies... I'm not
-  # sure that I trust upstream enough to let them handle this stuff.
-  rm -rf $PKG/etc/pam.d
-  mkdir -p $PKG/etc/pam.d
-  for file in $CWD/pam.d/* ; do
-    cp -a ${file} $PKG/etc/pam.d/
-  done
-  if [ "$SHIP_SU" = "YES" ]; then
-    cp -a $CWD/pam.d-su/* $PKG/etc/pam.d/
-  fi
-  # Ensure correct perms/ownership on files in /etc/pam.d/:
-  chown root:root $PKG/etc/pam.d/*
-  chmod 644 $PKG/etc/pam.d/*
-  # Don't clobber existing config files:
-  find $PKG/etc/pam.d -type f -exec mv {} {}.new \;
-  # Install a login.defs with unsurprising defaults:
-  rm -f $PKG/etc/login.defs
-  zcat $CWD/login.defs.pam.gz > $PKG/etc/login.defs.new
-else # not using PAM
-  mv $PKG/etc/login.access $PKG/etc/login.access.new
-  # Install a login.defs with unsurprising defaults:
-  rm -f $PKG/etc/login.defs
-  zcat $CWD/login.defs.shadow.gz > $PKG/etc/login.defs.new
+# Don't ship the login utilities. We'll be using the ones from util-linux:
+for file in /bin/login /sbin/runuser /usr/bin/chfn /usr/bin/chsh ; do
+  rm -f $PKG${file}
+done
+# Also remove the man pages for the above utilities:
+for manpage in chfn.1 chsh.1 login.1 runuser.1 ; do
+  find $PKG/usr/man -name $manpage -exec rm -f "{}" \;
+done
+# Install config files in /etc/pam.d/. We'll use our own copies... I'm not
+# sure that I trust upstream enough to let them handle this stuff.
+rm -rf $PKG/etc/pam.d
+mkdir -p $PKG/etc/pam.d
+for file in $CWD/pam.d/* ; do
+  cp -a ${file} $PKG/etc/pam.d/
+done
+if [ "$SHIP_SU" = "YES" ]; then
+  cp -a $CWD/pam.d-su/* $PKG/etc/pam.d/
 fi
+# Ensure correct perms/ownership on files in /etc/pam.d/:
+chown root:root $PKG/etc/pam.d/*
+chmod 644 $PKG/etc/pam.d/*
+# Don't clobber existing config files:
+find $PKG/etc/pam.d -type f -exec mv {} {}.new \;
+# Install a login.defs with unsurprising defaults:
+rm -f $PKG/etc/login.defs
+cat $CWD/login.defs.pam > $PKG/etc/login.defs.new
 
 # If we	aren't using this version of su, remove the files:
 if [ "$SHIP_SU" = "NO" ]; then

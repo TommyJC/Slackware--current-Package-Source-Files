@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description. Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in. You must
+# make exactly 11 lines for the formatting to be correct. It's also
+# customary to leave one space after the ':'.
+
+     |-----handy-ruler------------------------------------------------------|
+md4qt: md4qt (Markdown parsing library)
+md4qt:
+md4qt: md4qt is a C++ library for parsing Markdown. md4qt supports CommonMark
+md4qt: Spec and some GitHub extensions, such as tables, footnotes, tasks
+md4qt: lists, strikethroughs, LaTeX Maths injections, and GitHub's auto-
+md4qt: links. This library parses Markdown into tree structure.
+md4qt:
+md4qt: Homepage: https://api.kde.org/legacy/md4qt/html/index.html
+md4qt:
+md4qt:
+md4qt:

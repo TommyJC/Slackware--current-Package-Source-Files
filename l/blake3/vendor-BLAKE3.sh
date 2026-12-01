@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=${VERSION:-1.8.7}
+VERSION=${VERSION:-1.8.8}
 
 if [ ! -r BLAKE3-$VERSION.tar.lz ]; then
   echo "ERROR: BLAKE3-$VERSION.tar.lz not found"

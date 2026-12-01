@@ -3,7 +3,7 @@
 # Copyright 1995  Hrvoje Dogan, Croatia.
 # Copyright 2002-2025  Stuart Winter, Surrey, England, UK.
 # Copyright 2004, 2008-2010  Slackware Linux, Inc., Concord, CA, USA
-# Copyright 2012  Patrick J. Volkerding, Sebeka, MN, USA
+# Copyright 2012, 2026  Patrick J. Volkerding, Sebeka, MN, USA
 # All rights reserved.
 #
 # Redistribution and use of this script, with or without modification, is
@@ -387,24 +387,6 @@ done
 SHL="-s ${SHL}"
 history -c
 
-#: Get the expiry date :#
-echo
-needinput=yes
-while [ ! -z "$needinput" ]; do
-  EXP="$(get_input "Expiry date (YYYY-MM-DD) []:")"
-  if [ ! -z "$EXP" ]; then
-    # Check to see whether the expiry date is in the valid format
-    if [ -z "$(echo "$EXP" | grep "^[[:digit:]]\{4\}[-]\?[[:digit:]]\{2\}[-]\?[[:digit:]]\{2\}$")" ]; then
-      echo "- That is not a valid expiration date"
-    else
-      unset needinput
-      EXP="-e ${EXP}"
-    fi
-  else
-    unset needinput
-  fi
-done
-
 # Display the info about the new impending account
 echo
 echo "New account will be created as follows:"
@@ -416,7 +398,6 @@ display "Initial group....: " "$GID"
 display "Additional groups: " "$AGID" "[ None ]"
 display "Home directory...: " "$HME"
 display "Shell............: " "$SHL"
-display "Expiry date......: " "$EXP" "[ Never ]"
 echo
 
 echo "This is it... if you want to bail out, hit Control-C.  Otherwise, press"
@@ -429,7 +410,7 @@ echo
 echo
 
 # Add the account to the system
-CMD="$useradd "$HME" -m "$EXP" "$U_ID" "$GID" "$AGID" "$SHL" "$LOGIN""
+CMD="$useradd "$HME" -m "$U_ID" "$GID" "$AGID" "$SHL" "$LOGIN""
 $CMD
 
 if [ $? -gt 0 ]; then

@@ -26,8 +26,8 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=rust
 SRCNAM=rustc
-VERSION=${VERSION:-1.100.0}
-BUILD=${BUILD:-2}
+VERSION=${VERSION:-1.100.1}
+BUILD=${BUILD:-1}
 
 # Include the massive documentation in the package?
 RUSTDOCS=${RUSTDOCS:-NO}
@@ -78,7 +78,7 @@ export CXX=${CXX:-clang++}
 
 # If the bootstrap binaries are present, use those. Otherwise bootstrap from
 # installed compiler.
-if /bin/ls *-unknown-linux-gnu.tar.?z 1> /dev/null 2> /dev/null ; then
+if /bin/ls *-${ARCH}-unknown-linux-gnu.tar.?z 1> /dev/null 2> /dev/null ; then
   LOCAL_BOOTSTRAP=no
 else
   LOCAL_BOOTSTRAP=yes
@@ -154,9 +154,8 @@ if [ "${SYSTEM_LLVM}" = "YES" ]; then
   zcat $CWD/link_libffi.diff.gz | patch -p1 --verbose || exit 1
 fi
 
-# Do not attempt to make a copy of /usr/lib expecting to get the system's
-# rustlib:
-cat $CWD/disable_copy_syslib.diff | patch -p1 --verbose || exit 1
+# Only copy lib{,64}/rustlib, not all of lib{,64}:
+cat $CWD/compile.rs.lib.diff | sed "s|\"lib/rustlib\"|\"lib${LIBDIRSUFFIX}/rustlib\"|g" | patch -p1 --verbose || exit 1
 
 cat $CWD/0004-compiler-Use-wasm-ld-for-wasm-targets.patch | patch -p1 --verbose || exit 1
 
@@ -262,11 +261,6 @@ if [ -r src/tools/rust-analyzer/crates/rust-analyzer/src/config.rs ]; then
   if [ ! "$LIBDIRSUFFIX" = "" ]; then
     sed -i "s,\"lib/rustlib,\"lib${LIBDIRSUFFIX}/rustlib,g" src/tools/rust-analyzer/crates/project-model/src/sysroot.rs
   fi
-fi
-
-# Make a symlink to the system rustlib if we are using the installed rustc:
-if [ "$LOCAL_BOOTSTRAP" = "yes" ] ; then
-  bash $CWD/linkrustlib.sh $PWD $LIBDIRSUFFIX $$ &
 fi
 
 # Build and install:

@@ -114,8 +114,8 @@ cd qt-everywhere-src-$PKGSRC || exit 1
 
 # Without the qtwebengine sources preset, we get:
 # -- Skipping optional dependency 'qtwebengine' of 'qtwebview', because qtwebengine's CMakeLists.txt couldn't be found.
-echo "Extracting ../qt6-webengine/qtwebengine-everywhere-src-*.tar.?z"
-tar xf ../qt6-webengine/qtwebengine-everywhere-src-*.tar.?z || exit 1
+echo "Extracting $CWD/../qt6-webengine/qtwebengine-everywhere-src-*.tar.?z"
+tar xf $CWD/../qt6-webengine/qtwebengine-everywhere-src-*.tar.?z || exit 1
 mv qtwebengine-everywhere-src-* qtwebengine
 
 chown -R root:root .
