@@ -24,7 +24,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=guile
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-2}
+BUILD=${BUILD:-1}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -84,7 +84,9 @@ find . \
 for patch in $CWD/guile-patches/*.patch ; do
   cat $patch | patch -p1 --verbose || exit 1
 done
-autoreconf -vif
+if grep -q configure.ac $CWD/guile-patches/*.patch 2> /dev/null ; then
+  autoreconf -vif
+fi
 
 if [ ! -r configure ]; then
   if [ -x ./autogen.sh ]; then
