@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description. Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in. You must
+# make exactly 11 lines for the formatting to be correct. It's also
+# customary to leave one space after the ':'.
+
+                 |-----handy-ruler------------------------------------------------------|
+wasm-component-ld: wasm-component-ld (WebAssembly wrapper)
+wasm-component-ld:
+wasm-component-ld: This package contains a binary named wasm-component-ld which is a
+wasm-component-ld: wrapper around two pieces of functionality used to produce a
+wasm-component-ld: WebAssembly component:
+wasm-component-ld:   1. The wasm-ld linker driver provided by LLVM
+wasm-component-ld:   2. The wit_component::ComponentEncoder type
+wasm-component-ld: This binary will first invoke `wasm-ld` and then run the
+wasm-component-ld: componentization process to produce a final component.
+wasm-component-ld:
+wasm-component-ld: Homepage: https://github.com/bytecodealliance/wasm-component-ld

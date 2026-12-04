@@ -27,7 +27,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 PKGNAM=rust
 SRCNAM=rustc
 VERSION=${VERSION:-1.100.1}
-BUILD=${BUILD:-1}
+BUILD=${BUILD:-2}
 
 # Include the massive documentation in the package?
 RUSTDOCS=${RUSTDOCS:-NO}
@@ -183,8 +183,8 @@ libzstd = true
 [build]
 build = "$BARCH-unknown-linux-$BABI"
 host = ["$TARCH-unknown-linux-$BABI"]
-target = ["$TARCH-unknown-linux-$BABI"]
-tools = ["analysis", "cargo", "clippy", "rustfmt", "rust-src", "rust-analyzer", "rust-demangler", "rustdoc"]
+target = ["$TARCH-unknown-linux-$BABI", "wasm32-unknown-unknown"]
+tools = ["analysis", "cargo", "clippy", "rustfmt", "rust-src", "rust-analyzer", "rust-demangler", "rustdoc", "wasm-component-ld"]
 submodules = false
 vendor = true
 extended = true
@@ -206,7 +206,10 @@ channel = "stable"
 rpath = false
 codegen-tests = false
 deny-warnings = false
+lld = true
 
+[target.wasm32-unknown-unknown]
+profiler = false
 EOF
 
 if [ "${SYSTEM_LLVM}" = "YES" ]; then

@@ -90,19 +90,8 @@ grep -r -l '#!/usr/bin/python$' | xargs sed -i "s|#!/usr/bin/python|#!/usr/bin/p
 # Fix the desktop file to show correct icon and category
 zcat $CWD/fix-desktop-file.patch.gz | patch -p1 --verbose || exit 1
 
-# GCC 14 fixes:
-cat $CWD/hplip-pserror-c99.patch | patch -p1 --verbose || exit 1
-cat $CWD/hplip-hpaio-gcc14.patch | patch -p1 --verbose || exit 1
-cat $CWD/hplip-scan-orblite-c99.patch | patch -p1 --verbose || exit 1
-cat $CWD/hplip-scan-hpaio-include.patch | patch -p1 --verbose || exit 1
-
 # Fix a crash that hplip causes in the colord service:
 cat $CWD/hplip.colord.segfault.fix.patch | patch -p1 --verbose || exit 1
-
-cat $CWD/hplip-gcc15-stdc23.patch | patch -p1 --verbose || exit 1
-
-# Take whatever still applies:
-cat $CWD/hplip-covscan.patch | patch -p1 --verbose
 
 chown -R root:root .
 find . \
@@ -139,9 +128,6 @@ zcat $CWD/0018-Allow-non-JPEG-scanning-on-the-HP-DeskJet-3520-All-i.patch.gz | p
 
 # Remove a unicode space character to fix more python3 breakage:
 zcat $CWD/0026-remove-unicode-space-from-models.dat.gz | patch -p1 --verbose || exit 1
-
-# Never ported to python3:
-cat $CWD/no.pcardext.patch | patch -p1 --verbose || exit 1
 
 # autoreconf will fail if these files do not exist:
 for file in NEWS README AUTHORS ChangeLog ; do
