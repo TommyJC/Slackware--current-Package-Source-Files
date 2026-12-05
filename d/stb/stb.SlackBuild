@@ -82,12 +82,14 @@ find . \
 mkdir -p $PKG/usr/include/stb
 cp -a *.{c,h} $PKG/usr/include/stb
 # Restore these headers:
-cp -a $CWD/stb_image_resize2.h.gz $PKG/usr/include/stb
-cp -a $CWD/stb_sprintf.h.gz $PKG/usr/include/stb
-gzip -d $PKG/usr/include/stb/*.gz
-# Make sure the perms are good:
-chown root:root $PKG/usr/include/stb/*
-chmod 644 $PKG/usr/include/stb/*
+#cp -a $CWD/stb_image_resize2.h.gz $PKG/usr/include/stb
+#cp -a $CWD/stb_sprintf.h.gz $PKG/usr/include/stb
+#gzip -d $PKG/usr/include/stb/*.gz
+## Make sure the perms are good:
+#chown root:root $PKG/usr/include/stb/*
+#chmod 644 $PKG/usr/include/stb/*
+cp -a ./deprecated/stb_image_resize2.h $PKG/usr/include/stb
+cp -a ./deprecated/stb_sprintf.h $PKG/usr/include/stb
 
 # Add a documentation directory:
 mkdir -p $PKG/usr/doc/${PKGNAM}-$VERSION

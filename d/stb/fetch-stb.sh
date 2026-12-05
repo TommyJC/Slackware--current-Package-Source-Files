@@ -51,10 +51,10 @@ echo
 echo "${PKGNAM} branch $BRANCH with HEAD at $HEADISAT packaged as ${PKGNAM}-${DATE}_${HEADISAT}.tar.lz"
 echo
 
-# Get these extra headers:
-rm -f stb_image_resize2.h*
-lftpget https://github.com/nothings/stb_image_resize/raw/refs/heads/main/stb_image_resize2.h || exit 1
-gzip -9 stb_image_resize2.h
-rm -f stb_sprintf.h*
-lftpget https://github.com/nothings/stb_sprintf/raw/refs/heads/main/stb_sprintf.h || exit 1
-gzip -9 stb_sprintf.h
+## Get these extra headers:
+#rm -f stb_image_resize2.h*
+#lftpget https://github.com/nothings/stb_image_resize/raw/refs/heads/main/stb_image_resize2.h || exit 1
+#gzip -9 stb_image_resize2.h
+#rm -f stb_sprintf.h*
+#lftpget https://github.com/nothings/stb_sprintf/raw/refs/heads/main/stb_sprintf.h || exit 1
+#gzip -9 stb_sprintf.h
