@@ -24,7 +24,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=shadow
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.xz | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-1}
+BUILD=${BUILD:-2}
 
 # By default, use the shadow version of /bin/su:
 SHIP_SU=${SHIP_SU:-YES}
@@ -85,6 +85,9 @@ cat $CWD/shadow.CVE-2005-4890.relax.diff | patch -p1 --verbose || exit 1
 # Even if gethostname() returns the FQDN (long hostname), just display the
 # short version up to the first '.' on the login prompt:
 cat $CWD/shadow.login.display.short.hostname.diff | patch -p1 --verbose || exit 1
+
+# Fix regression with sudo su -:
+cat $CWD/shadow.fix.su.regression.diff | patch -p1 --verbose || exit 1
 
 chown -R root:root .
 find . \

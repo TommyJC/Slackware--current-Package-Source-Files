@@ -24,7 +24,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=gyp
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-5}
+BUILD=${BUILD:-6}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -77,12 +77,13 @@ find . \
   -exec chmod 644 {} \+
 
 # Patches from Fedora:
-zcat $CWD/gyp-fix-cmake.patch.gz | patch -p1 --verbose || exit 1
-zcat $CWD/gyp-ninja-build.patch.gz | patch -p1 --verbose || exit 1
-zcat $CWD/gyp-python3.patch.gz | patch -p1 --verbose || exit 1
-zcat $CWD/gyp-python38.patch.gz | patch -p1 --verbose || exit 1
-#zcat $CWD/gyp-python39.patch.gz | patch -p1 --verbose || exit 1
-zcat $CWD/gyp-python310.patch.gz | patch -p1 --verbose || exit 1
+cat $CWD/gyp-fix-cmake.patch | patch -p1 --verbose || exit 1
+cat $CWD/gyp-ninja-build.patch | patch -p1 --verbose || exit 1
+cat $CWD/gyp-python3.patch | patch -p1 --verbose || exit 1
+cat $CWD/gyp-python38.patch | patch -p1 --verbose || exit 1
+#cat $CWD/gyp-python39.patch | patch -p1 --verbose || exit 1
+cat $CWD/gyp-python310.patch | patch -p1 --verbose || exit 1
+cat $CWD/gyp-python314.patch | patch -p1 --verbose || exit 1
 
 python3 setup.py install --root=$PKG || exit 1
 
