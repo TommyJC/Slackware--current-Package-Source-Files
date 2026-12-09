@@ -22,6 +22,26 @@ for program in curl rsync; do
   fi
 done
 
+force_rsync=0
+while getopts :f script_option; do
+  case "$script_option" in
+    f)
+      force_rsync=1
+      ;;
+    :)
+      printf "%s\n" "$0: The -$OPTARG option requires an argument."
+      exit 1
+      ;;
+    '?')
+      die 1 "-$OPTARG is not a valid option."
+      exit 1
+      ;;
+    *)
+      ;;
+  esac
+done
+shift $(( $OPTIND - 1 ))
+
 last_update_file="/tmp/last_update_file.txt"
 last_update=""
 latest_update="$(curl -r 0-28 -L 'http://ftp.slackware.com/pub/slackware/slackware64-current/ChangeLog.txt')"
@@ -37,7 +57,10 @@ fi
 if [ "$last_update" != "$latest_update" ]; then
   printf "Last update differs from latest update. Updating '%s'." "$last_update_file"
   printf "%s" "$latest_update" >"$last_update_file"
+  force_rsync=1
+fi
 
+if [ $force_rsync -eq 1 ]; then
   rsync \
     -avzu \
     --exclude='*.tar.?z*' \
