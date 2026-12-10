@@ -24,7 +24,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=lame
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.?z* | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-2}
+BUILD=${BUILD:-1}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -80,7 +80,6 @@ find . \
   -exec chmod 644 {} \+
 
 cat $CWD/lame-cbr-abr-quality-settings-clamp.patch | patch -p1 --verbose || exit 1
-cat $CWD/0111-fix-undefined-functions.patch | patch -p1 --verbose || exit 1
 
 # Configure:
 CFLAGS="$SLKCFLAGS" \
@@ -93,7 +92,6 @@ CFLAGS="$SLKCFLAGS" \
   --htmldir=/usr/doc/lame-$VERSION/html \
   --disable-static \
   --enable-mp3rtp \
-  --enable-nasm \
   --build=$ARCH-slackware-linux || exit 1
 
 # Build and install:

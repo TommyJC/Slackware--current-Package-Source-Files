@@ -25,6 +25,14 @@ PKGNAM=aaa_libraries
 VERSION=${VERSION:-16.0}
 BUILD=${BUILD:-4}
 
+# If PARANOID=YES then we will reinstall the libraries this package is drawn
+# from first to prevent any same-named but different libraries from sneaking
+# into the package.
+#
+# If you are building aaa_libraries as part of a batch of packages, merge the
+# other packages into the tree first, and then build aaa_libraries.
+PARANOID=${PARANOID:-YES}
+
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
   case "$( uname -m )" in
@@ -56,6 +64,23 @@ mkdir -p $TMP $PKG
 
 if [ -x /sbin/ldconfig ]; then
   /sbin/ldconfig
+fi
+
+if [ "$PARANOID" = "YES" ]; then
+  if [ -d "../../../slackware${LIBDIRSUFFIX}" ]; then
+    echo "Reinstalling packages with libraries that we will use:"
+    LIBLIST=$(mktemp)
+    grep lib${LIBDIRSUFFIX} /var/lib/pkgtools/packages/aaa_libraries-* | grep -v "/$" > $LIBLIST
+    grep -f $LIBLIST -l /var/lib/pkgtools/packages/* | grep -v aaa_libraries | cut -f 6 -d / | while read package ; do
+      upgradepkg --terse --reinstall --install-new ../../../slackware${LIBDIRSUFFIX}/*/${package}.txz
+    done 
+    rm $LIBLIST
+  else
+    echo "Package directory ../../../slackware${LIBDIRSUFFIX} does not exist."
+    echo "It's not possible to do PARANOID mode."
+    echo "Exiting."
+    echo 1
+  fi
 fi
 
 cd $PKG

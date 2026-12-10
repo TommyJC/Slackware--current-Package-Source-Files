@@ -24,7 +24,7 @@
 cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=sqlite
-BUILD=${BUILD:-2}
+BUILD=${BUILD:-1}
 
 # First, convert the .zip file if needed:
 if ls *.zip 1> /dev/null 2> /dev/null ; then
@@ -166,7 +166,7 @@ make $NUMJOBS || exit 1
 
 # Build extra tools:
 make \
-  dbdump dbhash dbtotxt index_usage showdb showjournal \
+  dbhash dbtotxt index_usage showdb showjournal \
   showshm showstat4 showwal sqldiff sqlite3_analyzer \
   sqlite3_expert sqlite3_rsync sqltclsh || exit 1
 
@@ -174,7 +174,7 @@ make \
 make install DESTDIR=$PKG || exit 1
 
 # Install extra tools:
-install -m755 dbdump dbhash dbtotxt index_usage showdb \
+install -m755 dbhash dbtotxt index_usage showdb \
   showjournal showshm showstat4 showwal sqldiff sqlite3_expert \
   sqlite3_rsync $PKG/usr/bin/
 
