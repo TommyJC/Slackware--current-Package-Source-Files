@@ -23,11 +23,12 @@
 cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=procps-ng
-VERSION=${VERSION:-4.0.7}
+SRCNAM=procps
+VERSION=${VERSION:-4.0.8}
 PSMISCVER=${PSMISCVER:-v23.7}
 PROCINFONGVER=${PROCINFONGVER:-2.0.304}
 PROCINFOVER=${PROCINFOVER:-18}
-BUILD=${BUILD:-3}
+BUILD=${BUILD:-1}
 
 if [ -z "$ARCH" ]; then
   case "$( uname -m )" in
@@ -64,9 +65,9 @@ fi
 rm -rf $PKG
 mkdir -p $TMP $PKG
 cd $TMP
-rm -rf $PKGNAM-$VERSION procps-$VERSION
-tar xvf $CWD/$PKGNAM-$VERSION.tar.?z || exit 1
-cd $PKGNAM-$VERSION || exit 1
+rm -rf $SRCNAM-v$VERSION
+tar xvf $CWD/$SRCNAM-v$VERSION.tar.?z || exit 1
+cd $SRCNAM-v$VERSION || exit 1
 tar xvf $CWD/psmisc-$PSMISCVER.tar.?z || exit 1
 tar xvf $CWD/procinfo-ng-$PROCINFONGVER.tar.?z || exit 1
 tar xvf $CWD/procinfo-$PROCINFOVER.tar.?z || exit 1

@@ -1,9 +1,10 @@
---- ./org.kde.kgpg.desktop.orig	2020-10-03 07:23:11.000000000 -0500
-+++ ./org.kde.kgpg.desktop	2020-11-01 20:10:46.729080973 -0600
-@@ -215,4 +215,6 @@
- X-KDE-autostart-after=panel
- X-KDE-autostart-condition=kgpgrc:User Interface:AutoStart:false
- 
+--- ./org.kde.kgpg.desktop.orig	2026-12-03 11:28:42.000000000 -0600
++++ ./org.kde.kgpg.desktop	2026-12-10 17:46:41.363209511 -0600
+@@ -218,4 +218,7 @@
+ Name[wa]=KGpg
+ Name[zh_CN]=KGpg
+ Name[zh_TW]=KGpg
++
 +OnlyShowIn=KDE;
 +
  Categories=Qt;KDE;Utility;X-KDE-Utilities-PIM;

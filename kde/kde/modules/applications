@@ -5,7 +5,6 @@ libkgapi
 kmailtransport
 kpimtextedit
 kidentitymanagement
-kcalutils
 grantleetheme
 akonadi-mime
 akonadi-contacts
@@ -55,6 +54,7 @@ blinken
 libkdegames
 bomber
 bovo
+okular
 calligra
 cantor
 colord-kde
@@ -229,7 +229,6 @@ mbox-importer
 merkuro
 minuet
 neochat
-okular
 palapeli
 parley
 partitionmanager
