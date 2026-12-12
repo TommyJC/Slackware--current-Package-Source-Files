@@ -24,9 +24,9 @@
 # like to fetch the sources for. This will fetch the base source from
 # github, and then remove the non-free sources.
 #
-# Example:  VERSION=1.28.9 ./fetch-sources.sh
+# Example:  VERSION=1.28.10 ./fetch-sources.sh
 
-VERSION=${VERSION:-1.28.9}
+VERSION=${VERSION:-1.28.10}
 
 rm -rf gst-plugins-bad-free-$VERSION gst-plugins-bad-$VERSION gst-plugins-bad-free-*.tar.lz
 
