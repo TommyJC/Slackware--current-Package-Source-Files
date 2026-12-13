@@ -77,6 +77,9 @@ find . \
   \( -perm 666 -o -perm 664 -o -perm 600 -o -perm 444 -o -perm 440 -o -perm 400 \) \
   -exec chmod 644 {} \+
 
+# Make sure the version is correct:
+#sed -i "0,/^version = .*/{s/^version = .*/version = \"$VERSION\"/g}" Cargo.toml
+
 # Let's not draw this dep in right now:
 # BCACHEFS_FUSE=1
 
