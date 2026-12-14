@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Copyright 2019  Heinz Wiesinger, Amsterdam, The Netherlands
-# Copyright 2019, 2020  Patrick J. Volkerding, Sebeka, MN, USA
+# Copyright 2019, 2020, 2026  Patrick J. Volkerding, Sebeka, MN, USA
 # All rights reserved.
 #
 # Redistribution and use of this script, with or without modification, is
@@ -24,8 +24,8 @@
 cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=libglvnd
-VERSION=${VERSION:-$(echo libglvnd-*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d- | rev)}
-BUILD=${BUILD:-3}
+VERSION=${VERSION:-$(echo libglvnd-*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d- | rev | tr -d v)}
+BUILD=${BUILD:-1}
 
 if [ -z "$ARCH" ]; then
   case "$( uname -m )" in
@@ -62,9 +62,9 @@ PKG=$TMP/package-$PKGNAM
 rm -rf $PKG
 mkdir -p $TMP $PKG
 cd $TMP
-rm -rf $PKGNAM-$VERSION
-tar xvf $CWD/$PKGNAM-$VERSION.tar.?z || exit 1
-cd $PKGNAM-$VERSION || exit 1
+rm -rf $PKGNAM-v$VERSION
+tar xvf $CWD/$PKGNAM-v$VERSION.tar.?z || exit 1
+cd $PKGNAM-v$VERSION || exit 1
 chown -R root:root .
 find -L . \
  \( -perm 777 -o -perm 775 -o -perm 750 -o -perm 711 -o -perm 555 -o -perm 511 \) \
@@ -75,8 +75,6 @@ find -L . \
 if [ ! -r configure ]; then
   NOCONFIGURE=1 ./autogen.sh
 fi
-
-autoreconf -vif
 
 CFLAGS="$SLKCFLAGS" \
 CXXFLAGS="$SLKCFLAGS" \

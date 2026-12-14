@@ -24,7 +24,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=futuresql
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-4}
+BUILD=${BUILD:-5}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -102,8 +102,9 @@ cd cmake-build-qt$1
 cd ..
 }
 
-# Build for Qt5:
-build-futuresql 5
+## The qt5 support is no longer needed:
+## Build for Qt5:
+#build-futuresql 5
 # Build for Qt6:
 build-futuresql 6
 
