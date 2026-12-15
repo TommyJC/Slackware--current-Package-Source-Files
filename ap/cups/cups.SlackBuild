@@ -26,7 +26,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=cups
 VERSION=${VERSION:-$(echo $PKGNAM-2*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-1}
+BUILD=${BUILD:-2}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -83,12 +83,14 @@ fi
 
 cat $CWD/cups.fix.disable.dnssd.patch | patch -p1 --verbose || exit 1
 
+# Fix a regression causing blank or black page output:
+cat $CWD/1867.patch | patch -p1 --verbose || exit 1
+
 CFLAGS="$SLKCFLAGS" \
 CXXFLAGS="$SLKCFLAGS" \
 ./configure \
   --libdir=/usr/lib${LIBDIRSUFFIX} \
   --with-pkgconfpath=/usr/lib${LIBDIRSUFFIX}/pkgconfig \
-  --enable-cdsassl=no \
   --docdir=/usr/doc \
   --mandir=/usr/man \
   --with-rundir=/run/cups \
