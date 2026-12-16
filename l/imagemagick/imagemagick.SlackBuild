@@ -198,6 +198,7 @@ fi
 # Move config files to .new:
 ( cd $PKG/etc/ImageMagick*
   for file in *.xml ; do
+    chmod -x ${file}
     mv ${file} ${file}.new
   done
 )
