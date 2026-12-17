@@ -1,4 +1,4 @@
-VERSION=${VERSION:-1.40.1}
+VERSION=${VERSION:-1.40.2}
 rm -rf bcachefs-tools-*
 lftpget https://evilpiepirate.org/bcachefs-tools/bcachefs-tools-${VERSION}.tar.sign
 lftpget https://evilpiepirate.org/bcachefs-tools/bcachefs-tools-${VERSION}.tar.zst

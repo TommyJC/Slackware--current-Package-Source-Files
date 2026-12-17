@@ -70,6 +70,12 @@ EOF
 mkdir -p $PKG/usr/doc/xorg-server-$MODULAR_PACKAGE_VERSION
 cp -a COPYING $PKG/usr/doc/xorg-server-$MODULAR_PACKAGE_VERSION
 
+# Add SECURITY.md file:
+cp -a SECURITY* $PKG/usr/doc/xorg-server-$MODULAR_PACKAGE_VERSION
+
+# Remove unversioned docs:
+rm -r $PKG/usr/doc/xorg-server
+
 # Don't mess with my /var/log/ permissions:
 rmdir $PKG/var/log
 rmdir $PKG/var
