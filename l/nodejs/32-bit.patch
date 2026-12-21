@@ -1,30 +1,58 @@
-From 79cb3ea1f8fb2ca2b1d4cbd719d5e6c61c499cff Mon Sep 17 00:00:00 2001
-From: Vincent Breitmoser <look@my.amazin.horse>
-Date: Wed, 22 Oct 2025 19:32:43 +0200
-Subject: [PATCH] nodejs-mobile: patch to fix arm build
+# 32-bit.patch - fixes needed for the 32-bit x86 (i686) build of node.
+#
+# Backport of upstream V8 commit 46ff3564f3260ba7c4956c09b5bb05a8ddc1c9e9
+# "[strings] Fix ia32 build of string-hasher.cc with GCC" (2026-12-16,
+# Cr-Commit-Position: refs/heads/main@{#113727}); see also
+# https://github.com/nodejs/node/issues/64021.
+#
+# GCC only declares _mm_cvtsi128_si64() for x86-64 targets (it is guarded
+# by __x86_64__ in emmintrin.h), but the V8 string hasher uses it whenever
+# __SSE2__ is defined, which breaks the ia32 build:
+#
+#   ../deps/v8/src/strings/string-hasher.cc:29:12: error:
+#     '_mm_cvtsi128_si64' was not declared in this scope
+#
+# Use _mm_storel_epi64() on ia32 instead, which gives the same value.
+# The x64 code is unchanged.  The fix is not yet in the V8 14.6 shipped
+# by node-v26.15.1; drop this patch once the bundled V8 contains it.
 
-This is a known issue with the gcc arm build, see https://github.com/nodejs/node/issues/58458
---- a/deps/v8/src/compiler/turboshaft/int64-lowering-reducer.h
-+++ b/deps/v8/src/compiler/turboshaft/int64-lowering-reducer.h
-@@ -637,7 +637,9 @@
-       result = __ Word32CountLeadingZeros(high);
-     }
+--- a/deps/v8/src/strings/string-hasher.cc
++++ b/deps/v8/src/strings/string-hasher.cc
+@@ -10,6 +10,19 @@
  
--    return __ Tuple<Word32, Word32>(result, __ Word32Constant(0));
-+    // patched for arm build. see https://github.com/nodejs/node/issues/58458
-+    V<Word32> result_ = result;
-+    return __ Tuple(result_, __ Word32Constant(0));
-   }
+ namespace v8::internal {
  
-   V<Word32Pair> LowerCtz(V<Word32Pair> input) {
-@@ -650,7 +652,9 @@
-       result = __ Word32CountTrailingZeros(low);
-     }
- 
--    return __ Tuple<Word32, Word32>(result, __ Word32Constant(0));
-+    // patched for arm build. see https://github.com/nodejs/node/issues/58458
-+    V<Word32> result_ = result;
-+    return __ Tuple(result_, __ Word32Constant(0));
-   }
- 
-   V<Word32Pair> LowerPopCount(V<Word32Pair> input) {
++#ifdef __SSE2__
++V8_INLINE uint64_t Low64Bits(__m128i x) {
++#if V8_HOST_ARCH_IA32
++  // GCC doesn't provide _mm_cvtsi128_si64 on ia32.
++  uint64_t result;
++  _mm_storel_epi64(reinterpret_cast<__m128i*>(&result), x);
++  return result;
++#else
++  return _mm_cvtsi128_si64(x);
++#endif
++}
++#endif
++
+ struct ConvertTo8BitHashReader {
+   static constexpr unsigned kCompressionFactor = 2;
+   static constexpr unsigned kExpansionFactor = 1;
+@@ -26,7 +39,7 @@
+     DCHECK_LE(p[7], 0xff);
+ #ifdef __SSE2__
+     __m128i x = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p));
+-    return _mm_cvtsi128_si64(_mm_packus_epi16(x, x));
++    return Low64Bits(_mm_packus_epi16(x, x));
+ #elif defined(__ARM_NEON__)
+     uint16x8_t x;
+     memcpy(&x, p, sizeof(x));
+@@ -47,7 +60,7 @@
+     DCHECK_LE(p[3], 0xff);
+ #ifdef __SSE2__
+     __m128i x = _mm_loadu_si64(reinterpret_cast<const __m128i*>(p));
+-    return _mm_cvtsi128_si64(_mm_packus_epi16(x, x));
++    return Low64Bits(_mm_packus_epi16(x, x));
+ #elif defined(__ARM_NEON__)
+     uint16x4_t x;
+     memcpy(&x, p, sizeof(x));

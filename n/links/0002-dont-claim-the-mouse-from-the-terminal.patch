@@ -1,0 +1,100 @@
+From 864ab277c740a9843eace738c9127b19f8c1530e Mon Sep 17 00:00:00 2001
+From: Patrick J. Volkerding <volkerdi@slackware.com>
+Date: Sat, 19 Dec 2026 11:47:31 -0600
+Subject: [PATCH] kbd: don't claim the mouse from the terminal when it can't be used
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Links enables xterm mouse reporting (\033[?1000h, \033[?1002h,
+\033[?1006h) unconditionally in text mode, even when it cannot receive
+mouse events itself.
+
+Under kmscon this captures the mouse from the terminal: while reporting
+is on, kmscon forwards all pointer events to the application and skips
+its own handling (drag selection, copy on release, middle-click paste),
+so mouse copy/paste stops working. A console build without gpm never
+gets mouse events anyway (gpm requires a real Linux VT, and
+is_on_linux_console() rejects kmscon's pts), and the gpm build under
+kmscon is in the same boat.
+
+Skip the mouse reporting sequences when built without gpm, and when
+running under kmscon (TERM=kmscon) in either build. Bracketed paste
+(\033[?2004h) is still enabled in all cases, so the terminal's paste
+gets wrapped and marked as pasted.
+
+The byte stream for the enabled case is unchanged; the bracketed paste
+modes are simply split out of init_seq_x_mouse/term_seq_x_mouse and
+emitted separately.
+---
+ kbd.c | 33 ++++++++++++++++++++++++++++++-----
+ 1 file changed, 29 insertions(+), 4 deletions(-)
+
+diff --git a/kbd.c b/kbd.c
+--- a/kbd.c
++++ b/kbd.c
+@@ -127,11 +127,13 @@
+ }
+ 
+ unsigned char init_seq[] = "\033)0\0337";
+-unsigned char init_seq_x_mouse[] = "\033[?1000h\033[?1002h\033[?1005l\033[?1015l\033[?1006h\033[?2004h";
++unsigned char init_seq_x_mouse[] = "\033[?1000h\033[?1002h\033[?1005l\033[?1015l\033[?1006h";
++unsigned char init_seq_bracketed_paste[] = "\033[?2004h";
+ unsigned char init_seq_tw_mouse[] = "\033[?9h";
+ unsigned char init_seq_xterm[] = "\033[?1049h";
+ unsigned char term_seq[] = "\033[2J\0338\r \b";
+-unsigned char term_seq_x_mouse[] = "\033[?1000l\r       \r\033[?1002l\r       \r\033[?1006l\r       \r\033[?2004l\r       \r";
++unsigned char term_seq_x_mouse[] = "\033[?1000l\r       \r\033[?1002l\r       \r\033[?1006l\r       \r";
++unsigned char term_seq_bracketed_paste[] = "\033[?2004l\r       \r";
+ unsigned char term_seq_tw_mouse[] = "\033[?9l";
+ unsigned char term_seq_xterm[] = "\033[?1049l";
+ 
+@@ -141,6 +143,26 @@
+ 	return (e = cast_uchar getenv("TERM")) && !casecmp(e, cast_uchar "xterm", 5);
+ }
+ 
++/*
++ * Whether to claim the mouse from the terminal with the xterm mouse
++ * reporting sequences. Without gpm a console build receives no mouse
++ * events at all, and under kmscon the terminal's own mouse handling
++ * (selection, copy on release, middle-click paste) is bypassed while
++ * reporting is on, so in both cases leave the mouse to the terminal.
++ * Bracketed paste mode is enabled either way.
++ */
++static int use_xterm_mouse(void)
++{
++#ifdef USE_GPM
++	unsigned char *e;
++	if ((e = cast_uchar getenv("TERM")) && !casecmp(e, cast_uchar "kmscon", 6))
++		return 0;
++	return 1;
++#else
++	return 0;
++#endif
++}
++
+ static void send_init_sequence(int h, int flags)
+ {
+ 	save_terminal();
+@@ -152,7 +174,9 @@
+ 	if (flags & USE_TWIN_MOUSE) {
+ 		hard_write(h, init_seq_tw_mouse, (int)strlen(cast_const_char init_seq_tw_mouse));
+ 	} else {
+-		hard_write(h, init_seq_x_mouse, (int)strlen(cast_const_char init_seq_x_mouse));
++		if (use_xterm_mouse())
++			hard_write(h, init_seq_x_mouse, (int)strlen(cast_const_char init_seq_x_mouse));
++		hard_write(h, init_seq_bracketed_paste, (int)strlen(cast_const_char init_seq_bracketed_paste));
+ 	}
+ #endif
+ 	done_draw();
+@@ -165,7 +189,9 @@
+ 	if (flags & USE_TWIN_MOUSE) {
+ 		hard_write(h, term_seq_tw_mouse, (int)strlen(cast_const_char term_seq_tw_mouse));
+ 	} else {
+-		hard_write(h, term_seq_x_mouse, (int)strlen(cast_const_char term_seq_x_mouse));
++		if (use_xterm_mouse())
++			hard_write(h, term_seq_x_mouse, (int)strlen(cast_const_char term_seq_x_mouse));
++		hard_write(h, term_seq_bracketed_paste, (int)strlen(cast_const_char term_seq_bracketed_paste));
+ 	}
+ #endif
+ 	hard_write(h, term_seq, (int)strlen(cast_const_char term_seq));

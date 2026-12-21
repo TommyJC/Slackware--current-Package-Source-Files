@@ -86,7 +86,6 @@ sed -i "s|'lib'|'lib${LIBDIRSUFFIX}'|g" deps/npm/lib/npm.js
 # Fix for x86 32-bit:
 if [ "$ARCH" = "i686" ]; then
   cat $CWD/32-bit.patch | patch -p1 --verbose || exit 1
-  sed -i "s/#  define HDR_HAS_AVX2_DISPATCH 1/#  undef HDR_HAS_AVX2_DISPATCH/g" deps/histogram/src/hdr_histogram.c
 fi
 
 # Choose a compiler (gcc/g++ or clang/clang++):

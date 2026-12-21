@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright 2008, 2009, 2010, 2013, 2015, 2018  Patrick J. Volkerding, Sebeka, MN, USA
+# Copyright 2008, 2009, 2010, 2013, 2015, 2018, 2026  Patrick J. Volkerding, Sebeka, MN, USA
 # All rights reserved.
 #
 # Redistribution and use of this script, with or without modification, is
@@ -24,7 +24,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=links
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-2}
+BUILD=${BUILD:-3}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -75,25 +75,46 @@ SLKCFLAGS="$SLKCFLAGS -Wno-error=implicit-int"
 
 cat $CWD/0001-fix-build-with-recent-gcc.patch | patch -p1 --verbose || exit 1
 
-# We are configuring this without X as there are MANY browser choices for
-# X already.  If you need a browser for X, either use something else or
-# recompile.  :-)
+# Leave the mouse to the terminal when links cannot use it (no gpm, or
+# under kmscon, whose own mouse handling is bypassed while xterm mouse
+# reporting is on):
+cat $CWD/0002-dont-claim-the-mouse-from-the-terminal.patch | patch -p1 --verbose || exit 1
+
+# Compile a full-featured version to install as "xlinks":
 CFLAGS="$SLKCFLAGS" \
 ./configure \
   --prefix=/usr \
   --sysconfdir=/etc \
   --enable-graphics \
+  --with-x \
+  --with-fb \
+  --with-gpm \
   --with-ssl \
   --build=$ARCH-slackware-linux || exit 1
-
 make $NUMJOBS || exit 1
+mkdir -p $PKG/usr/bin
+cat links > $PKG/usr/bin/xlinks
+chmod 0755 $PKG/usr/bin/xlinks
 
+# Compile a simpler version for the console:
+CFLAGS="$SLKCFLAGS" \
+./configure \
+  --prefix=/usr \
+  --sysconfdir=/etc \
+  --disable-graphics \
+  --without-x \
+  --without-fb \
+  --without-gpm \
+  --with-ssl \
+  --build=$ARCH-slackware-linux || exit 1
+make $NUMJOBS || exit 1
 mkdir -p $PKG/usr/bin
 cat links > $PKG/usr/bin/links
 chmod 0755 $PKG/usr/bin/links
 
 mkdir -p $PKG/usr/man/man1
 cat links.1 | gzip -9c > $PKG/usr/man/man1/links.1.gz
+ln -sf links.1.gz $PKG/usr/man/man1/xlinks.1.gz
 
 mkdir -p $PKG/usr/doc/links-$VERSION
 cp -a \
