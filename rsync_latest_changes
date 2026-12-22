@@ -66,6 +66,7 @@ if [ $force_rsync -eq 1 ]; then
     --exclude='*.tar.?z*' \
     --exclude='*.tar.zst' \
     --exclude='*.zip' \
+    --exclude='*.deb' \
     'rsync://ftp.slackware.com/slackware/slackware64-current/source/' \
     "$(pwd -P)"
 fi

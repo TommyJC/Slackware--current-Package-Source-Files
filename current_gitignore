@@ -10,3 +10,4 @@ MANIFEST.bz2
 README.TXT
 buildlist-from-changelog.sh
 make_world.sh
+*.deb
