@@ -8,7 +8,7 @@
 cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=bdf2psf
-VERSION=${VERSION:-1.249}
+VERSION=${VERSION:-1.250}
 BUILD=${BUILD:-1}
 ARCH=noarch
 

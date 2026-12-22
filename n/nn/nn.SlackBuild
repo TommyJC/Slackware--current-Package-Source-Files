@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright 2002-2021  Patrick J. Volkerding, Sebeka, MN, USA
+# Copyright 2002-2026  Patrick J. Volkerding, Sebeka, MN, USA
 # All rights reserved.
 #
 # Redistribution and use of this script, with or without modification, is
@@ -23,8 +23,8 @@
 cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=nn
-VERSION=6.7.3
-BUILD=${BUILD:-10}
+VERSION=6.7.5
+BUILD=${BUILD:-1}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -69,7 +69,7 @@ mkdir -p $TMP $PKG
 
 cd $TMP
 rm -rf nn-$VERSION
-tar xvf $CWD/nn-$VERSION.tar.bz2 || exit 1
+tar xvf $CWD/nn-$VERSION.tar.?z || exit 1
 cd nn-$VERSION || exit 1
 chown -R root:root .
 find . \
@@ -78,7 +78,7 @@ find . \
   \( -perm 666 -o -perm 664 -o -perm 600 -o -perm 444 -o -perm 440 -o -perm 400 \) \
   -exec chmod 644 {} \+
 
-zcat $CWD/nn_6.7.3-10.diff.gz | patch -p1 --verbose || exit 1
+zcat $CWD/nn_6.7.5-1.diff.gz | patch -p1 --verbose || exit 1
 zcat $CWD/nn.diff.gz \
     | sed -e "s#m-sparc.h#${MFILE}#" \
     | sed -e "s#/usr/lib/nn#/usr/lib${LIBDIRSUFFIX}/nn#" \
@@ -87,7 +87,8 @@ if [ $ARCH = "x86_64" ]; then
 	zcat $CWD/m-x86_64.h.gz > conf/m-x86_64.h
 fi
 zcat $CWD/nn.badnntphost.diff.gz | patch -p1 --verbose || exit 1
-zcat $CWD/nn.glibc-2.30.diff.gz | patch -p1 --verbose || exit 1
+# nn.glibc-2.30.diff.gz is obsolete for 6.7.5: term.c already guards
+# <stropts.h> with !defined(__linux__) upstream.
 
 cat config.h-dist | sed -e "s#m-sparc.h#${MFILE}#" > config.h
 # Apply CFLAGS:

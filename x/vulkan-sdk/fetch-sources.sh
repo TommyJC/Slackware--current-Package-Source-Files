@@ -58,8 +58,13 @@ echo $VERSION > VERSION
 # The release notes format changed: repos are now listed as markdown links with
 # /tree/<tag> URLs instead of the old href="/commit/<hash>" format.
 # Extract all github.com tree URLs and derive REPO and COMMIT (tag or hash) from them.
-for i in $(grep -oP 'https://github\.com/[^/]+/[^/]+/tree/[^)"]+' release_notes.html | sort -u); do
-  COMMIT=$(echo $i | sed 's|.*/tree/||')
+# As of 1.4.370 some repos (e.g. VulkanCapsViewer) are listed with a bare commit
+# URL (https://github.com/OWNER/REPO/<hash>) instead of /tree/<ref>; match those
+# too. The ref is the last path component in either format.
+for i in $({ grep -oP 'https://github\.com/[^/]+/[^/]+/tree/[^)"]+' release_notes.html
+             grep -oP 'https://github\.com/[^/]+/[^/]+/[0-9a-f]{40}' release_notes.html
+           } | sort -u); do
+  COMMIT=$(echo $i | sed 's|.*/||')
   REPO=$(echo $i | grep -oP 'https://github\.com/[^/]+/[^/]+')
   NAME=$(basename $REPO)
   echo ""
@@ -193,8 +198,8 @@ rm -f *.fetched
 # recent one.
 if [ "$(tar tf shaderc-*.tar.lz | wc -l)" -lt "7" ]; then
   rm shaderc-*.tar.*
-  lftpget https://github.com/google/shaderc/archive/refs/tags/v2026.3.tar.gz  
-  mv v2026.3.tar.gz shaderc-2026.3.tar.gz
-  gzip -d shaderc-2026.3.tar.gz
-  plzip -9 shaderc-2026.3.tar
+  lftpget https://github.com/google/shaderc/archive/refs/tags/v2026.5.tar.gz  
+  mv v2026.5.tar.gz shaderc-2026.5.tar.gz
+  gzip -d shaderc-2026.5.tar.gz
+  plzip -9 shaderc-2026.5.tar
 fi

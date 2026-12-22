@@ -24,7 +24,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=motif
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.?z | cut -f 2 -d - | cut -f 1-3 -d .)}
-BUILD=${BUILD:-3}
+BUILD=${BUILD:-1}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -69,9 +69,6 @@ rm -rf $PKGNAM-${VERSION}
 tar xvf $CWD/$PKGNAM-${VERSION}.tar.?z || exit 1
 cd $PKGNAM-$VERSION || exit 1
 
-# Silly automake issue requires these files:
-touch AUTHORS NEWS
-
 chown -R root:root .
 find . \
   \( -perm 777 -o -perm 775 -o -perm 711 -o -perm 555 -o -perm 511 \) \
@@ -79,19 +76,10 @@ find . \
   \( -perm 666 -o -perm 664 -o -perm 600 -o -perm 444 -o -perm 440 -o -perm 400 \) \
   -exec chmod 644 {} \+
 
-# Fix for x86_64 architecture:
-sed -i -e "/UsrLibDir/s,/lib,/lib${LIBDIRSUFFIX},g" config/cf/Imake.tmpl
-
-# Fix path for bindings directory:
-cat $CWD/motif-2.5.2-bindings.patch | patch -p1 --verbose || exit 1
-# Fix path for system.mwmrc:
-cat $CWD/motif-2.5.2-mwmrc_dir.patch | patch -p1 --verbose || exit 1
-# Don't compile and install the demo programs:
-cat $CWD/motif-2.5.2-no_demos.patch | patch -p1 --verbose || exit 1
+# Fix path for system.mwmrc in the mwm man page:
+cat $CWD/motif-2.6.0-mwmrc_dir.patch | patch -p1 --verbose || exit 1
 # Fix path for system rgb.txt:
 cat $CWD/motif.rgbtxt.patch | patch -p1 --verbose || exit 1
-# XmString: DrawLine: If there's only a single segment, don't deref:
-cat $CWD/motif-2.5.2-xmstring-single-segment.patch | patch -p1 --verbose || exit 1
 
 # Regenerate autoconf after patches:
 autoreconf -vif
@@ -107,7 +95,7 @@ CFLAGS="$SLKCFLAGS" \
   --mandir=/usr/man \
   --localstatedir=/var \
   --sysconfdir=/etc/X11 \
-  --enable-themes \
+  --with-mwmrcdir=/etc/X11/mwm \
   --disable-static \
   --enable-shared \
   --program-prefix= \

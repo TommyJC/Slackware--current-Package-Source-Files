@@ -14,16 +14,14 @@
 <p><a href="https://www.khronos.org/vulkan/" TARGET="_blank"><img
 src="https://vulkan.lunarg.com/img/Vulkan_100px_Dec16.png"
 title="https://www.khronos.org/vulkan/" alt="Khronos Vulkan" /></a></p>
-<h2 id="vulkan-sdk-143630-release-notes">Vulkan SDK 1.4.363.0 Release
+<h2 id="vulkan-sdk-143700-release-notes">Vulkan SDK 1.4.370.0 Release
 Notes</h2>
-<h5 id="version-143630-for-linux">Version 1.4.363.0 for Linux</h5>
-<h6 id="september-29-2026">September 29, 2026</h6>
-<h3 id="overview-of-new-features-in-sdk-143630">Overview of new features
-in SDK 1.4.363.0</h3>
+<h5 id="version-143700-for-linux">Version 1.4.370.0 for Linux</h5>
+<h6 id="december-15-2026">December 15, 2026</h6>
 <p><a href="https://creativecommons.org/licenses/by-nd/4.0/" TARGET="_blank"><img
 src="https://i.creativecommons.org/l/by-nd/4.0/88x31.png"
 title="Creative Commons License" alt="Creative Commons" /></a></p>
-<p>This SDK supports Vulkan API revision 1.4.363.</p>
+<p>This SDK supports Vulkan API revision 1.4.370.</p>
 <p>Please refer to the Getting Started Guide for a list of supported
 Linux distributions.</p>
 <p><strong>Drivers:</strong> It is recommended that you update
@@ -38,38 +36,47 @@ href="https://github.com/KhronosGroup/Vulkan-ValidationLayers" TARGET="_blank">V
 Layers repository</a></p>
 <h3 id="deprecation-notices">Deprecation Notices</h3>
 <ul>
-<li>SDK Version Lifetime. Vulkan SDK's older than 2 years are removed
+<li>SDK Version Lifetime. Vulkan SDKs older than 2 years are removed
 from the Vulkan SDK download site and won't be available once removed.
-All SDK's are backwards compatible and using the latest or newer SDK is
+All SDKs are backward compatible, and using the latest SDK is
 recommended due to ongoing bug fixes and enhancements in the SDK
 content.</li>
 </ul>
 <h3 id="glibc-requirements">GLIBC requirements</h3>
 <p>The precompiled binaries provided require GLIBC version 2.35 or
 higher</p>
-<h3 id="overview-of-new-features-in-sdk-143630-1">Overview of new
-features in SDK 1.4.363.0</h3>
+<h3 id="overview-of-new-features-in-sdk-143700">Overview of new features
+in SDK 1.4.370.0</h3>
 <ul>
 <li><p>The Vulkan headers now include the following new extensions. Note
 that extensions are optional and may not be implemented by the
 underlying driver/ICD. Applications can now query for the presence of
 these new features.</p>
 <ul>
-<li>VK_INTEL_device_info</li>
-<li>VK_KHR_pipeline_library_group_handles</li>
-<li>VK_VALVE_buffer_device_address_allocation_alignment</li>
-<li>VK_NV_private_data_base_handle</li>
-<li>VK_EXT_cooperative_matrix_maintenance1</li>
-<li>VK_EXT_image_tiling_control</li>
+<li>VK_EXT_cooperative_vector</li>
+<li>VK_EXT_external_semaphore_drm_syncobj</li>
+<li>VK_EXT_shader_early_and_late_fragment_tests</li>
+<li>VK_NV_ycbcr_image_mipmaps</li>
+<li>VK_AMDX_multi_level_acceleration_structure</li>
+<li>VK_EXT_vertex_address_binding_unrestricted</li>
+<li>VK_NV_internal_handle</li>
+<li>VK_KHR_maintenance12</li>
+<li>VK_GOOGLE_hdr_smpte_st_209450_metadata</li>
+<li>VK_ARM_cooperative_matrix_layouts</li>
 </ul></li>
-<li><p>A new vkprofiles executable is integrated in the SDK. This
-executable is a command line tool to process Vulkan profiles files,
-generate code and documentation.</p>
+<li><p>The gen_profiles scripts have been removed; the vkprofiles
+executable provides all the necessary functionality and supersedes
+them.</p></li>
+<li><p>Shader Abort Tools have been added to the SDK. They provide a
+basic set of common code for applications that use
+VK_KHR_shader_abort.</p>
 <ul>
-<li>In the next SDK, the gen_profiles scripts will be removed because
-the vkprofiles executable provides all the necessary functionality and
-supersedes them.</li>
+<li>See the <a
+href="https://vulkan.lunarg.com/doc/sdk/latest/linux/shader_abort_tools.html" TARGET="_blank">SDK
+documentation</a> for more details.</li>
 </ul></li>
+<li><p>The monitor layer has been greatly improved (for example, the
+frame rate is now rendered as an overlay).</p></li>
 <li><p>Improved validation coverage. VUID validation coverage
 documentation (<a
 href="./validation_usage_todo.html">validation_usage_todo.html</a>) has
@@ -125,6 +132,13 @@ status.</p></li>
 </tr>
 <tr>
 <td>AMD Memory Allocator</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>Shader Abort Tools</td>
 <td>X</td>
 <td>X</td>
 <td>X</td>
@@ -336,65 +350,68 @@ Specification</a> (Version 1.6, Revision 7)</li>
 href="https://www.khronos.org/registry/OpenGL/index_gl.php#apispecs" TARGET="_blank">GLSL
 Specification</a> (Version 4.6)</li>
 <li>GitHub Repo: <a
-href="https://github.com/KhronosGroup/glslang/tree/vulkan-sdk-1.4.363" TARGET="_blank">KhronosGroup/glslang</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/glslang/tree/vulkan-sdk-1.4.370" TARGET="_blank">KhronosGroup/glslang</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/KhronosGroup/SPIRV-Cross/tree/vulkan-sdk-1.4.363" TARGET="_blank">KhronosGroup/SPIRV-Cross</a>
-Version Tag: vulkan-sdk-1.4.363.0</li>
-<li>Github Repo: <a
-href="https://github.com/KhronosGroup/SPIRV-Reflect/tree/vulkan-sdk-1.4.363" TARGET="_blank">SPIRV-Reflect</a>
-Version Tag: vulkan-sdk-1.4.363.0</li>
-<li>Github Repo: <a
-href="https://github.com/shader-slang/slang/tree/vulkan-sdk-1.4.363" TARGET="_blank">shader-slang</a>
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/SPIRV-Cross/tree/vulkan-sdk-1.4.370" TARGET="_blank">KhronosGroup/SPIRV-Cross</a>
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/KhronosGroup/SPIRV-Tools/tree/vulkan-sdk-1.4.363" TARGET="_blank">KhronosGroup/SPIRV-Tools</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/SPIRV-Reflect/tree/vulkan-sdk-1.4.370" TARGET="_blank">SPIRV-Reflect</a>
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/KhronosGroup/Vulkan-Headers/tree/vulkan-sdk-1.4.363" TARGET="_blank">KhronosGroup/Vulkan-Headers</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/shader-slang/slang/tree/vulkan-sdk-1.4.370" TARGET="_blank">shader-slang</a>
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/KhronosGroup/Vulkan-Loader/tree/vulkan-sdk-1.4.363" TARGET="_blank">KhronosGroup/Vulkan-Loader</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/SPIRV-Tools/tree/vulkan-sdk-1.4.370" TARGET="_blank">KhronosGroup/SPIRV-Tools</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/KhronosGroup/Vulkan-Tools/tree/vulkan-sdk-1.4.363" TARGET="_blank">KhronosGroup/Vulkan-Tools</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/Vulkan-Headers/tree/vulkan-sdk-1.4.370" TARGET="_blank">KhronosGroup/Vulkan-Headers</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/KhronosGroup/Vulkan-ValidationLayers/tree/vulkan-sdk-1.4.363" TARGET="_blank">KhronosGroup/Vulkan-ValidationLayers</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/Vulkan-Loader/tree/vulkan-sdk-1.4.370" TARGET="_blank">KhronosGroup/Vulkan-Loader</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/KhronosGroup/Vulkan-Profiles/tree/vulkan-sdk-1.4.363" TARGET="_blank">KhronosGroup/Vulkan-Profiles</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/Vulkan-Tools/tree/vulkan-sdk-1.4.370" TARGET="_blank">KhronosGroup/Vulkan-Tools</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/KhronosGroup/Vulkan-ExtensionLayer/tree/vulkan-sdk-1.4.363" TARGET="_blank">KhronosGroup/Vulkan-ExtensionLayer</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/Vulkan-ValidationLayers/tree/vulkan-sdk-1.4.370" TARGET="_blank">KhronosGroup/Vulkan-ValidationLayers</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/KhronosGroup/Vulkan-Utility-Libraries/tree/vulkan-sdk-1.4.363" TARGET="_blank">KhronosGroup/Vulkan-Utility-Libraries</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/Vulkan-Profiles/tree/vulkan-sdk-1.4.370" TARGET="_blank">KhronosGroup/Vulkan-Profiles</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/LunarG/gfxreconstruct/tree/vulkan-sdk-1.4.363" TARGET="_blank">LunarG/gfxreconstruct</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/Vulkan-ExtensionLayer/tree/vulkan-sdk-1.4.370" TARGET="_blank">KhronosGroup/Vulkan-ExtensionLayer</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.363" TARGET="_blank">LunarG/VulkanTools</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/KhronosGroup/Vulkan-Utility-Libraries/tree/vulkan-sdk-1.4.370" TARGET="_blank">KhronosGroup/Vulkan-Utility-Libraries</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/LunarG/CrashDiagnosticLayer/tree/vulkan-sdk-1.4.363" TARGET="_blank">LunarG/CrashDiagnosticLayer</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/LunarG/ShaderAbortTools/tree/vulkan-sdk-1.4.370" TARGET="_blank">LunarG/ShaderAbortTools</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/zeux/volk/tree/vulkan-sdk-1.4.363" TARGET="_blank">volk</a>,
-Version Tag: vulkan-sdk-1.4.363.0</li>
+href="https://github.com/LunarG/gfxreconstruct/tree/vulkan-sdk-1.4.370" TARGET="_blank">LunarG/gfxreconstruct</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/releases/tag/v3.4.0" TARGET="_blank">AMD
-Memory Allocator</a> tag: v3.4.0</li>
+href="https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.370" TARGET="_blank">LunarG/VulkanTools</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/microsoft/DirectXShaderCompiler/tree/01b62ad47db7dee3dd33f90e7339cf9e860b3f93" TARGET="_blank">microsoft/DirectXShaderCompiler</a>
-commit: 01b62ad47db7dee3dd33f90e7339cf9e860b3f93</li>
+href="https://github.com/LunarG/CrashDiagnosticLayer/tree/vulkan-sdk-1.4.370" TARGET="_blank">LunarG/CrashDiagnosticLayer</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/google/shaderc/tree/75137cca3b41a59b8b3e5c42177da8a9490c042f" TARGET="_blank">google/shaderc</a>
-commit: 75137cca3b41a59b8b3e5c42177da8a9490c042f</li>
+href="https://github.com/zeux/volk/tree/vulkan-sdk-1.4.370" TARGET="_blank">volk</a>,
+Version Tag: vulkan-sdk-1.4.370.0</li>
 <li>GitHub Repo: <a
-href="https://github.com/SaschaWillems/VulkanCapsViewer/tree/4.13" TARGET="_blank">SaschaWillems/VulkanCapsViewer</a>
-tag: 4.13</li>
+href="https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/releases/tag/v3.5.0" TARGET="_blank">AMD
+Memory Allocator</a> tag: v3.5.0</li>
+<li>GitHub Repo: <a
+href="https://github.com/microsoft/DirectXShaderCompiler/tree/b6a4228f970e6900a4caaf54e8ba95bf0d22f939" TARGET="_blank">microsoft/DirectXShaderCompiler</a>
+commit: b6a4228f970e6900a4caaf54e8ba95bf0d22f939</li>
+<li>GitHub Repo: <a
+href="https://github.com/google/shaderc/tree/c4c0e3283f08a6b5706c8dc4372fbab2c20092eb" TARGET="_blank">google/shaderc</a>
+commit: c4c0e3283f08a6b5706c8dc4372fbab2c20092eb</li>
+<li>GitHub Repo: <a
+href="https://github.com/SaschaWillems/VulkanCapsViewer/0f95d9518f82fef357f900cadf13de828aee0ec0" TARGET="_blank">SaschaWillems/VulkanCapsViewer</a>
+commit: 0f95d9518f82fef357f900cadf13de828aee0ec0</li>
 </ul>
 <h3 id="submitting-issues">Submitting Issues</h3>
 <p>If while using the tools and layers included in the SDK you find a
