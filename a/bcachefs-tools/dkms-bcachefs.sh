@@ -21,8 +21,14 @@
 #  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
 #  ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-# If an bcachefs module has been installed for a previous kernel version,
+# If a bcachefs module has been installed for a previous kernel version,
 # update the bcachefs kernel module for the new kernel.
+#
+# Also repairs the same-version case: if the dkms database still reports
+# the module "installed" for the current kernel but its files are missing
+# from /lib/modules (e.g. the modules tree was purged or replaced by a
+# kernel package reinstall without a preceding "dkms remove"), the hook
+# forces a reinstall so the files and depmod data are restored.
 #
 # Requires: dkms
 
@@ -44,8 +50,18 @@ if [ -x /usr/sbin/dkms ]; then
     echo "  Found BCACHEFS_MODULE = $BCACHEFS_MODULE"
     # Is it already installed for this kernel version?
     if [ "$(dkms status -m bcachefs -k $KERNEL_VERSION |cut -d' ' -f 4)" = "installed" ]; then
-      # Nothing to do
-      echo "  Module $BCACHEFS_MODULE is already installed for kernel $KERNEL_VERSION."
+      # A stale dkms database can report "installed" even though the
+      # module files are gone (purged or replaced modules tree). Verify
+      # the main module actually resolves for this kernel before doing
+      # nothing; if it does not, force a reinstall.
+      if modinfo -k "$KERNEL_VERSION" "${BCACHEFS_MODULE%%/*}" > /dev/null 2>&1; then
+        # Nothing to do
+        echo "  Module $BCACHEFS_MODULE is already installed for kernel $KERNEL_VERSION."
+      else
+        echo "  Module $BCACHEFS_MODULE reported installed for kernel $KERNEL_VERSION"
+        echo "  but the module files are missing; forcing reinstall."
+        dkms install --force "$BCACHEFS_MODULE" -k "$KERNEL_VERSION"
+      fi
     else
       # Update bcachefs kernel module for new kernel version
       echo "  Installing bcachefs kernel module $BCACHEFS_MODULE for kernel version $KERNEL_VERSION:"
