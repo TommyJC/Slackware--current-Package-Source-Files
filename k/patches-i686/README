@@ -1,0 +1,8 @@
+Well what do you know... all the code to map high memory on x86 32-bit PAE
+kernels was still in the tree! But we no longer had any way to select it,
+since HIGHMEM64G was gone and HIGHMEM4G caps the ram. So we'll just make
+HIGHMEM4G do what HIGHMEM64G did before, and now our RAM is back.
+
+I'm not usually one to patch the kernel, but we were already reverting one
+patch on 32-bit (also to fix PAE). In for a dime, in for a dollar.
+
