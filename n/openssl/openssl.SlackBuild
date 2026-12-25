@@ -28,7 +28,7 @@ TMP=${TMP:-/tmp}
 
 PKGNAM=openssl
 VERSION=${VERSION:-$(echo openssl-*.tar.gz | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-1}
+BUILD=${BUILD:-2}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -189,7 +189,7 @@ cd $PKG1
 chmod 755 usr/lib${LIBDIRSUFFIX}/pkgconfig
 sed -i -e "s#lib\$#lib${LIBDIRSUFFIX}#" usr/lib${LIBDIRSUFFIX}/pkgconfig/*.pc
 mkdir -p install
-zcat $CWD/doinst.sh-openssl.gz > install/doinst.sh
+cat $CWD/doinst.sh-openssl > install/doinst.sh
 cat $CWD/slack-desc.openssl > install/slack-desc
 /sbin/makepkg -l y -c n $TMP/${NAME1}.txz
 
@@ -223,6 +223,6 @@ find $PKG2/usr/doc/openssl-$VERSION -type d -exec chmod 755 {} \+
 find $PKG2/usr/doc/openssl-$VERSION -type f -exec chmod 644 {} \+
 cd $PKG2
 mkdir -p install
-zcat $CWD/doinst.sh-openssl-solibs.gz > install/doinst.sh
+cat $CWD/doinst.sh-openssl-solibs > install/doinst.sh
 cat $CWD/slack-desc.openssl-solibs > install/slack-desc
 /sbin/makepkg -l y -c n $TMP/${NAME2}.txz

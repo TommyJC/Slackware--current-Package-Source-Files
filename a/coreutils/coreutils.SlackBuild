@@ -24,7 +24,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=coreutils
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.?z | cut -d - -f 2 | rev | cut -f 3- -d . | rev)}
-BUILD=${BUILD:-4}
+BUILD=${BUILD:-1}
 
 NUMJOBS=${NUMJOBS:-" -j$(expr $(nproc) + 1) "}
 
@@ -96,10 +96,6 @@ zcat $CWD/$PKGNAM.uname.diff.gz | patch -p1 --verbose --backup --suffix=.orig ||
 
 # Revert change to ls quoting style introduced in coreutils-8.25:
 zcat $CWD/no_ls_quoting.patch.gz | patch -p1 --verbose --backup --suffix=.orig || exit 1
-
-# Revert to the env quoting style behaviour from coreutils=9.11:
-cat $CWD/410f48719c378c1812ecd26d5a80a5f1144e2222.patch | patch -p1 --verbose --backup --suffix=.orig || exit 1
-cat $CWD/5bd6dfb47c6cc2fca0cdb58f592dae58b0589f8a.patch | patch -p1 --verbose --backup --suffix=.orig || exit 1
 
 # Compilation with glibc version later than 2.3.2 needs the environment
 # variable DEFAULT_POSIX2_VERSION set to 199209.

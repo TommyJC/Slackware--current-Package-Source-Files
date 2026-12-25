@@ -82,8 +82,8 @@ export MOLD_LIBDIR=/usr/lib${LIBDIRSUFFIX}
 sed -i "s|share/man|man|g" install-mold.sh
 sed -i "s|share/doc/mold|doc/mold-$VERSION|g" install-mold.sh
 
-# Build and install:
-cargo build --frozen --release --package mold-cli || exit 1
+# Build and install (the CLI crate is named "mold"):
+cargo build --frozen --release --package mold || exit 1
 DESTDIR="$PKG" PREFIX=/usr ./install-mold.sh || exit 1
 
 # Strip binaries:
@@ -103,7 +103,7 @@ cp -a \
   docs \
   $PKG/usr/doc/${PKGNAM}-$VERSION
 # Redundant:
-rm -f $PKG/usr/doc/mold-3.0.0/docs/mold.1
+rm -f $PKG/usr/doc/mold-$VERSION/docs/mold.1
 
 mkdir -p $PKG/install
 cat $CWD/slack-desc > $PKG/install/slack-desc

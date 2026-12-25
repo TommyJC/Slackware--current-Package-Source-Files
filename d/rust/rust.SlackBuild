@@ -26,8 +26,8 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=rust
 SRCNAM=rustc
-VERSION=${VERSION:-1.100.1}
-BUILD=${BUILD:-2}
+VERSION=${VERSION:-1.101.0}
+BUILD=${BUILD:-1}
 
 # Include the massive documentation in the package?
 RUSTDOCS=${RUSTDOCS:-NO}
@@ -43,9 +43,9 @@ fi
 SYSTEM_LLVM=${SYSTEM_LLVM:-NO}
 
 # Bootstrap variables (might not be kept updated for latest Rust):
-RSTAGE0_VERSION=${RSTAGE0_VERSION:-1.99.0}
-RSTAGE0_DIR=${RSTAGE0_DIR:-2026-10-01}
-CSTAGE0_VERSION=${CSTAGE0_VERSION:-1.99.0}
+RSTAGE0_VERSION=${RSTAGE0_VERSION:-1.100.0}
+RSTAGE0_DIR=${RSTAGE0_DIR:-2026-11-12}
+CSTAGE0_VERSION=${CSTAGE0_VERSION:-1.100.0}
 CSTAGE0_DIR=${CSTAGE0_DIR:-$RSTAGE0_DIR}
 
 # Automatically determine the architecture we're building on:
