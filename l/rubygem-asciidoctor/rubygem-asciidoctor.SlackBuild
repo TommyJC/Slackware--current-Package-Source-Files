@@ -26,7 +26,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 PKGNAM=rubygem-asciidoctor
 SRCNAM=asciidoctor
 VERSION=${VERSION:-$(basename $(echo $SRCNAM-*.gem | cut -f 2 -d -) .gem)}
-BUILD=${BUILD:-3}
+BUILD=${BUILD:-4}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then

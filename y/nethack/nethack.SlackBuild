@@ -24,9 +24,9 @@
 cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=nethack
-VERSION=5.0.0
-SRCVER=500
-BUILD=${BUILD:-5}
+VERSION=5.0.1
+SRCVER=501
+BUILD=${BUILD:-1}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -82,7 +82,7 @@ find . \
   -exec chmod 644 {} \+
 
 cd sys/unix
-sh setup.sh hints/linux.500 || exit 1
+sh setup.sh hints/linux.${SRCVER} || exit 1
 cd ../..
 
 # Do not edit include/config.h if you're using the WANT_WIN options below.
@@ -96,52 +96,29 @@ touch util/makedefs.c
 # Prepare sources:
 sed -e 's|^/\* \(#define LINUX\) \*/|\1|' -i include/unixconf.h
 
-# Set default directories and install to use setgid games:
-sed -e '/^HACKDIR/ s|/games/lib/\$(GAME)dir|/var/lib/nethack/|' \
-    -e '/^SHELLDIR/ s|/games|/usr/games|' \
-    -e '/^VARDIRPERM/ s|0755|0775|' \
-    -e '/^VARFILEPERM/ s|0600|0664|' \
-    -e '/^GAMEPERM/ s|0755|02755|' \
-    -e 's|\(DSYSCF_FILE=\)\\"[^"]*\\"|\1\\"/var/lib/nethack/sysconf\\"|' \
-    -e 's|\(DHACKDIR=\)\\"[^"]*\\"|\1\\"/var/lib/nethack/\\"|' -i sys/unix/hints/linux-minimal
-
-sed -e 's|^#GAMEUID.*|GAMEUID = root|' \
-    -e 's|^#GAMEGRP.*|GAMEGRP = games|' \
-    -e '/^FILEPERM\s*=/ s|0644|0664|' \
-    -e '/^DIRPERM\s*=/ s|0755|0775|' -i sys/unix/Makefile.top
-
-sed -e "/^MANDIR\s*=/s|/usr/man/man6|$PKG/usr/man/man6|" -i sys/unix/Makefile.doc
-
 # Create a few directories:
 mkdir -p $PKG/usr/man/man6
 mkdir -p $PKG/usr/doc/nethack-$VERSION
 mkdir -p $PKG/var/lib
 
-# Fetch lua:
-#make fetch-lua || exit 1
-( mkdir lib
-  cd lib
-  tar xf $CWD/lua-5.4.8.tar.lz || exit 1
-) || exit 1
-
 # Build and install:
 ## Uncomment ONE pair of the following make commands, depending on which windowing system you would like to support.
 
 # To build a binary with tty + curses + X11 support, you can use the following build command:
-make $NUMJOBS PREFIX=/usr HACKDIR=/var/lib/$PKGNAM WANT_WIN_TTY=1 WANT_WIN_CURSES=1 WANT_WIN_X11=1
-make $NUMJOBS PREFIX=$PKG/usr HACKDIR=$PKG/var/lib/$PKGNAM WANT_WIN_TTY=1 WANT_WIN_CURSES=1 WANT_WIN_X11=1 install
+make $NUMJOBS PREFIX=/usr HACKDIR=/var/lib/$PKGNAM WANT_SHARED_INSTALL=1 WANT_WIN_TTY=1 WANT_WIN_CURSES=1 WANT_WIN_X11=1
+make $NUMJOBS PREFIX=$PKG/usr HACKDIR=$PKG/var/lib/$PKGNAM WANT_SHARED_INSTALL=1 WANT_WIN_TTY=1 WANT_WIN_CURSES=1 WANT_WIN_X11=1 install
 
 # To build with tty + curses + QT support, use the following command:
-#make $NUMJOBS PREFIX=/usr HACKDIR=/var/lib/$PKGNAM WANT_WIN_TTY=1 WANT_WIN_CURSES=1 WANT_WIN_QT=1
-#make $NUMJOBS PREFIX=$PKG/usr HACKDIR=$PKG/var/lib/$PKGNAM WANT_WIN_TTY=1 WANT_WIN_CURSES=1 WANT_WIN_QT=1 install
+#make $NUMJOBS PREFIX=/usr HACKDIR=/var/lib/$PKGNAM WANT_SHARED_INSTALL=1 WANT_WIN_TTY=1 WANT_WIN_CURSES=1 WANT_WIN_QT=1
+#make $NUMJOBS PREFIX=$PKG/usr HACKDIR=$PKG/var/lib/$PKGNAM WANT_SHARED_INSTALL=1 WANT_WIN_TTY=1 WANT_WIN_CURSES=1 WANT_WIN_QT=1 install
 
 # To build a binary with tty + curses + X11 + Qt support (that is, all the interfaces that are available for unix):
-#make $NUMJOBS PREFIX=/usr HACKDIR=/var/lib/$PKGNAM WANT_WIN_ALL=1
-#make $NUMJOBS PREFIX=$PKG/usr HACKDIR=$PKG/var/lib/$PKGNAM WANT_WIN_ALL=1 install
+#make $NUMJOBS PREFIX=/usr HACKDIR=/var/lib/$PKGNAM WANT_SHARED_INSTALL=1 WANT_WIN_ALL=1
+#make $NUMJOBS PREFIX=$PKG/usr HACKDIR=$PKG/var/lib/$PKGNAM WANT_SHARED_INSTALL=1 WANT_WIN_ALL=1 install
 
 # Build a binary with tty only:
-#make $NUMJOBS PREFIX=/usr HACKDIR=/var/lib/$PKGNAM
-#make $NUMJOBS PREFIX=$PKG/usr HACKDIR=$PKG/var/lib/$PKGNAM install
+#make $NUMJOBS PREFIX=/usr HACKDIR=/var/lib/$PKGNAM WANT_SHARED_INSTALL=1
+#make $NUMJOBS PREFIX=$PKG/usr HACKDIR=$PKG/var/lib/$PKGNAM WANT_SHARED_INSTALL=1 install
 
 # Fix some paths / perms:
 sed -i "s|HACKDIR=.*|HACKDIR=/var/lib/nethack|g" $PKG/usr/games/nethack

@@ -1,0 +1,20 @@
+--- a/subversion/bindings/swig/ruby/libsvn_swig_ruby/swigutil_rb.c
++++ b/subversion/bindings/swig/ruby/libsvn_swig_ruby/swigutil_rb.c
+@@ -813,7 +813,7 @@
+     target = rb_ary_new3(1, target);
+   }
+ 
+-  rb_iterate(rb_each, target, rb_set_pool_callback, pool);
++  rb_block_call(target, rb_intern("each"), 0, NULL, rb_set_pool_callback, pool);
+ }
+ 
+ void
+@@ -1748,7 +1748,7 @@
+     target = rb_ary_new3(1, target);
+   }
+ 
+-  rb_iterate(rb_each, target, add_baton_if_delta_editor, baton);
++  rb_block_call(target, rb_intern("each"), 0, NULL, add_baton_if_delta_editor, baton);
+ }
+ 
+ 
