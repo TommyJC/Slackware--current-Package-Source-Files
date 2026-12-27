@@ -1,7 +1,5 @@
 #!/bin/bash
 
-# Slackware build script for hplip
-
 # Copyright 2006-2010  Robby Workman, Northport, Alabama, USA
 # Copyright 2006-2026  Patrick J. Volkerding, Sebeka, MN, USA
 # All rights reserved.
@@ -27,7 +25,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=hplip
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-2}
+BUILD=${BUILD:-3}
 
 NUMJOBS=${NUMJOBS:-" -j$(expr $(nproc) + 1) "}
 
@@ -78,17 +76,17 @@ tar xvf $CWD/$PKGNAM-$VERSION.tar.?z || exit 1
 cd $PKGNAM-$VERSION || exit 1
 
 # Upgrades should not be done outside the package system:
-zcat $CWD/hplip.no.upgrade.diff.gz | patch -p1 --verbose || exit 1
+cat $CWD/hplip.no.upgrade.diff | patch -p1 --verbose || exit 1
 
 # Set LC_ALL=C to fix issues with CUPS output parsing in hp-setup:
-zcat $CWD/setup.py.lc_all.c.diff.gz | patch -p1 --verbose || exit 1
+cat $CWD/setup.py.lc_all.c.diff | patch -p1 --verbose || exit 1
 
 # Fix a few .py files lacking #!/usr/bin/python3:
-#zcat $CWD/hplip.python3.shebang.diff.gz | patch -p1 --verbose || exit 1
+#cat $CWD/hplip.python3.shebang.diff | patch -p1 --verbose || exit 1
 grep -r -l '#!/usr/bin/python$' | xargs sed -i "s|#!/usr/bin/python|#!/usr/bin/python3|g" 
 
 # Fix the desktop file to show correct icon and category
-zcat $CWD/fix-desktop-file.patch.gz | patch -p1 --verbose || exit 1
+cat $CWD/fix-desktop-file.patch | patch -p1 --verbose || exit 1
 
 # Fix a crash that hplip causes in the colord service:
 cat $CWD/hplip.colord.segfault.fix.patch | patch -p1 --verbose || exit 1
@@ -112,22 +110,30 @@ sed -i.env-python -e 's,^#!/usr/bin/env python,#!/usr/bin/python3,' \
 # sees fit to make ImageProcessor mandatory, we'll likely stick with the last
 # hplip release that can be made to work without it, and any HP printers that
 # require a newer version of hplip will not be supported.
-zcat $CWD/0025-Remove-all-ImageProcessor-functionality-which-is-clo.patch.gz | patch -p1 -l --verbose || exit 1
+cat $CWD/0025-Remove-all-ImageProcessor-functionality-which-is-clo.patch | patch -p1 -l --verbose || exit 1
 
 # Add a cups-2.2.x header since some definitions were moved:
-zcat $CWD/0021-Add-include-cups-ppd.h-in-various-places-as-CUPS-2.2.patch.gz | patch -p1 -l --verbose || exit 1
+cat $CWD/0021-Add-include-cups-ppd.h-in-various-places-as-CUPS-2.2.patch | patch -p1 -l --verbose || exit 1
 
 # Fix for python3:
-zcat $CWD/0023-Fix-handling-of-unicode-filenames-in-sixext.py.patch.gz | patch -p1 --verbose || exit 1
+cat $CWD/0023-Fix-handling-of-unicode-filenames-in-sixext.py.patch | patch -p1 --verbose || exit 1
 
 # Add back some printer drivers that were removed upstream:
-zcat $CWD/0003-models.dat-Re-add-drivers-missing-from-3.19.1.patch.gz | patch -p1 --verbose || exit 1
+cat $CWD/0003-models.dat-Re-add-drivers-missing-from-3.19.1.patch | patch -p1 --verbose || exit 1
 
 # Allow-non-JPEG-scanning-on-the-HP-DeskJet-3520-All-i(n-one and similar):
-zcat $CWD/0018-Allow-non-JPEG-scanning-on-the-HP-DeskJet-3520-All-i.patch.gz | patch -p1 --verbose || exit 1
+cat $CWD/0018-Allow-non-JPEG-scanning-on-the-HP-DeskJet-3520-All-i.patch | patch -p1 --verbose || exit 1
 
 # Remove a unicode space character to fix more python3 breakage:
-zcat $CWD/0026-remove-unicode-space-from-models.dat.gz | patch -p1 --verbose || exit 1
+cat $CWD/0026-remove-unicode-space-from-models.dat | patch -p1 --verbose || exit 1
+
+# Fix PyQt5 + Python 3.14 XCB wmClass() segfault by setting RESOURCE_NAME early: (Dimitris Tzemos)
+for pyfile in toolbox.py uiscan.py setup.py systray.py sendfax.py printsettings.py pqdiag.py \
+  plugin.py makecopies.py linefeedcal.py fab.py devicesettings.py colorcal.py clean.py align.py ; do
+  if [ -f "$pyfile" ]; then
+    sed -i '1a import os; os.environ.setdefault("RESOURCE_NAME", os.path.basename(__file__))' "$pyfile"
+  fi
+done
 
 # autoreconf will fail if these files do not exist:
 for file in NEWS README AUTHORS ChangeLog ; do
@@ -199,7 +205,7 @@ rm -rf $PKG/etc/sane.d
 
 mkdir -p $PKG/install
 cat $CWD/slack-desc > $PKG/install/slack-desc
-zcat $CWD/doinst.sh.gz > $PKG/install/doinst.sh
+cat $CWD/doinst.sh > $PKG/install/doinst.sh
 
 cd $PKG
 /sbin/makepkg -l y -c n $TMP/$PKGNAM-$VERSION-$ARCH-$BUILD.txz

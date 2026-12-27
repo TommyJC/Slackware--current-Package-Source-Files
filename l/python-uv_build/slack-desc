@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct. It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+               |-----handy-ruler------------------------------------------------------|
+python-uv_build: python-uv_build (The uv build backend)
+python-uv_build:
+python-uv_build: uv_build is a Python build backend (PEP 517) for the uv package
+python-uv_build: manager. It is a slimmed down version of uv containing only the build
+python-uv_build: backend. The package installs a small Python shim for the PEP 517
+python-uv_build: hooks plus the compiled uv-build backend binary. This package installs
+python-uv_build: the official manylinux wheels (x86_64, i686, aarch64), since building
+python-uv_build: the upstream sdist requires network access and the Rust toolchain.
+python-uv_build:
+python-uv_build: Homepage: https://pypi.org/project/uv-build/
+python-uv_build:

@@ -65,9 +65,6 @@ else
   LIBDIRSUFFIX=""
 fi
 
-# GCC 14 "fix":
-SLKCFLAGS="$SLKCFLAGS -Wno-error=incompatible-pointer-types"
-
 mkdir -p $PKG/etc/httpd
 mkdir -p $PKG/etc/php.d
 # A trick from DaMouse to enable building php into $PKG.

@@ -1,0 +1,94 @@
+#!/bin/bash
+
+# Copyright 2026  Patrick J. Volkerding, Sebeka, MN, USA
+# All rights reserved.
+#
+# Redistribution and use of this script, with or without modification, is
+# permitted provided that the following conditions are met:
+#
+# 1. Redistributions of this script must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+#  THIS SOFTWARE IS PROVIDED BY THE AUTHOR ''AS IS'' AND ANY EXPRESS OR IMPLIED
+#  WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+#  MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO
+#  EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+#  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+#  PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+#  OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+#  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+#  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+#  ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+cd $(dirname $0) ; CWD=$(pwd)
+
+PKGNAM=python-uv_build
+SRCNAM=uv_build
+VERSION=${VERSION:-$(echo ${SRCNAM}-*.whl | cut -d - -f 2)}
+BUILD=${BUILD:-1}
+
+if [ -z "$ARCH" ]; then
+  case "$( uname -m )" in
+    i?86) ARCH=i686 ;;
+    arm*) ARCH=arm ;;
+       *) ARCH=$( uname -m ) ;;
+  esac
+fi
+
+# If the variable PRINT_PACKAGE_NAME is set, then this script will report what
+# the name of the created package would be, and then exit. This information
+# could be useful to other scripts.
+if [ ! -z "${PRINT_PACKAGE_NAME}" ]; then
+  echo "$PKGNAM-$VERSION-$ARCH-$BUILD.txz"
+  exit 0
+fi
+
+# Upstream (the uv project) ships this as a set of prebuilt per-platform
+# wheels plus an sdist.  The sdist is Rust source that can only be built
+# with network access (to fetch the crate dependencies) and a Rust
+# toolchain, so this package installs the official wheels instead.  The
+# wheel contains a small Python shim implementing the PEP 517 build hooks,
+# which drives the compiled 'uv-build' backend binary.
+# The upstream sdist is also kept in this directory so that the package
+# ships the corresponding source for the prebuilt binaries; the build
+# itself uses only the wheel.
+# Select the wheel matching the architecture:
+case "$ARCH" in
+  x86_64)  WHEELTAG="manylinux2014_x86_64" ;;
+  i686)    WHEELTAG="manylinux2014_i686" ;;
+  aarch64) WHEELTAG="manylinux2014_aarch64" ;;
+  *)
+    echo "No upstream uv_build wheel available for ARCH=$ARCH."
+    exit 1
+    ;;
+esac
+WHL=$(echo $CWD/${SRCNAM}-$VERSION-py3-none-${WHEELTAG}*.whl)
+if [ ! -f "$WHL" ]; then
+  echo "Missing wheel: ${SRCNAM}-$VERSION-py3-none-${WHEELTAG}*.whl"
+  exit 1
+fi
+
+TMP=${TMP:-/tmp}
+PKG=$TMP/package-$PKGNAM
+
+rm -rf $PKG
+mkdir -p $TMP $PKG
+
+python3 -m installer --destdir "$PKG" "$WHL" || exit 1
+
+# The backend binary is already stripped, but run the usual strip pass for
+# consistency with the other python packages:
+find $PKG | xargs file | grep -e "executable" -e "shared object" | grep ELF \
+  | cut -f 1 -d : | xargs strip --strip-unneeded 2> /dev/null
+
+mkdir -p $PKG/usr/doc/$PKGNAM-$VERSION
+# The licenses ship inside the wheel's dist-info directory:
+find $PKG -path "*dist-info/licenses/*" -type f \
+  -exec cp -a {} $PKG/usr/doc/$PKGNAM-$VERSION/ \;
+find $PKG/usr/doc/$PKGNAM-$VERSION -type f -exec chmod 0644 {} \+
+
+mkdir -p $PKG/install
+cat $CWD/slack-desc > $PKG/install/slack-desc
+
+cd $PKG
+/sbin/makepkg -l y -c n $TMP/$PKGNAM-$VERSION-$ARCH-$BUILD.txz

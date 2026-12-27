@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description. Line
+# up the first '|' above the ':' following the base package name, and the '|'
+# on the right side marks the last column you can put a character in. You must
+# make exactly 11 lines for the formatting to be correct. It's also
+# customary to leave one space after the ':'.
+
+        |-----handy-ruler------------------------------------------------------|
+tinyxml2: tinyxml2 (simple, small, efficient C++ XML parser)
+tinyxml2:
+tinyxml2: TinyXML-2 is a small XML parser written in C++ that allows you
+tinyxml2: to easily load and save XML files from C++. It is a fresh
+tinyxml2: implementation of the intent of the original TinyXML, and is
+tinyxml2: not derived from TinyXML source code.
+tinyxml2:
+tinyxml2: Homepage: https://github.com/leethomason/tinyxml2
+tinyxml2:
+tinyxml2:
+tinyxml2:
