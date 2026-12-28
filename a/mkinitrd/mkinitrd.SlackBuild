@@ -25,7 +25,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 PKGNAM=mkinitrd
 VERSION=${VERSION:-1.4.11}
 BB=1.37.0
-BUILD=${BUILD:-81}
+BUILD=${BUILD:-82}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -95,7 +95,7 @@ chmod 644 $PKG/usr/share/mkinitrd/keymaps.tar.gz
   cat $CWD/init > init
 
   # Patch init:
-  zcat $CWD/0001-Fix-LUKSTRIM-with-C-T-and-UUID.patch.gz | patch -p1 --verbose || exit 1
+  cat $CWD/0001-Fix-LUKSTRIM-with-C-T-and-UUID.patch | patch -p1 --verbose || exit 1
   rm -f init.orig
 
   # These are useful for ARM:
@@ -121,35 +121,35 @@ chown root:root $PKG/sbin/mkinitrd
 chmod 755 $PKG/sbin/mkinitrd
 
 # Patch to switch to mktemp:
-( cd $PKG/sbin ; zcat $CWD/mkinitrd.tempfile.to.mktemp.patch.gz | patch --verbose || exit 1) || exit 1
+( cd $PKG/sbin ; cat $CWD/mkinitrd.tempfile.to.mktemp.patch | patch --verbose || exit 1) || exit 1
 # Patch mkinitrd to bail on no temp directory:
-( cd $PKG/sbin ; zcat $CWD/0002-bail-if-temp-dir-is-not-created.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/sbin ; cat $CWD/0002-bail-if-temp-dir-is-not-created.patch | patch -p1 --verbose || exit 1) || exit 1
 # Don't include 40-usb_modeswitch.rules on the initrd:
-( cd $PKG/sbin ; zcat $CWD/0003-blacklist.40-usb_modeswitch.rules.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/sbin ; cat $CWD/0003-blacklist.40-usb_modeswitch.rules.patch | patch -p1 --verbose || exit 1) || exit 1
 # Support modules compressed with xz:
-( cd $PKG/sbin ; zcat $CWD/0005-support-modules-compressed-with-xz.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/sbin ; cat $CWD/0005-support-modules-compressed-with-xz.patch | patch -p1 --verbose || exit 1) || exit 1
 # Ensure target directory for the module exists (cp regression workaround for coreutils-9.1):
-( cd $PKG/sbin ; zcat $CWD/0006-coreutils-9.1-ensure-target-dir-exists.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/sbin ; cat $CWD/0006-coreutils-9.1-ensure-target-dir-exists.patch | patch -p1 --verbose || exit 1) || exit 1
 rm -f $PKG/sbin/mkinitrd.orig
 # Use -R if we detect the root partition is a partition of a RAID device:
-( cd $PKG/usr/share/mkinitrd ; zcat $CWD/0004-check-if-BASEDEV-is-a-partition-of-a-RAID-volume.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/usr/share/mkinitrd ; cat $CWD/0004-check-if-BASEDEV-is-a-partition-of-a-RAID-volume.patch | patch -p1 --verbose || exit 1) || exit 1
 rm -f $PKG/usr/share/mkinitrd/mkinitrd_command_generator.sh.orig
 # Fix for kmod-30:
-( cd $PKG/sbin ; zcat $CWD/0007-kmod30.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/sbin ; cat $CWD/0007-kmod30.patch | patch -p1 --verbose || exit 1) || exit 1
 # Bugfix for previous RAID partition patch:
-( cd $PKG/usr/share/mkinitrd ; zcat $CWD/0008-fix-check-if-BASEDEV-is-a-partition-of-a-RAID-volume.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/usr/share/mkinitrd ; cat $CWD/0008-fix-check-if-BASEDEV-is-a-partition-of-a-RAID-volume.patch | patch -p1 --verbose || exit 1) || exit 1
 rm -f $PKG/usr/share/mkinitrd/mkinitrd_command_generator.sh.orig
 # Don't include the 99-nfs.rules on the initrd:
-( cd $PKG/sbin ; zcat $CWD/0009-exclude-99-nfs.rules.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/sbin ; cat $CWD/0009-exclude-99-nfs.rules.patch | patch -p1 --verbose || exit 1) || exit 1
 rm -f $PKG/sbin/mkinitrd.orig
 # Fix test for including JFS or XFS repair tools:
-( cd $PKG/sbin ; zcat $CWD/0010-fix-test-for-jfs-xfs-repair-tools.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/sbin ; cat $CWD/0010-fix-test-for-jfs-xfs-repair-tools.patch | patch -p1 --verbose || exit 1) || exit 1
 rm -f $PKG/sbin/mkinitrd.orig
 # Fix handling of -h -l -K options for LUKS and encrypted hibernation:
-( cd $PKG/usr/share/mkinitrd ; zcat $CWD/0011-fix-LUKS-handling.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/usr/share/mkinitrd ; cat $CWD/0011-fix-LUKS-handling.patch | patch -p1 --verbose || exit 1) || exit 1
 rm -f $PKG/usr/share/mkinitrd/mkinitrd_command_generator.sh.orig
 # Add support for thin provisioning:
-( cd $PKG/sbin ; zcat $CWD/0012-thin-provisioning.patch.gz | patch -p1 --verbose || exit 1) || exit 1
+( cd $PKG/sbin ; cat $CWD/0012-thin-provisioning.patch | patch -p1 --verbose || exit 1) || exit 1
 rm -f $PKG/sbin/mkinitrd.orig
 
 mkdir -p $PKG/usr/man/man{5,8}
@@ -201,6 +201,10 @@ cp -a $CWD/remove-orphaned-initrds $PKG/boot
 chown root:root $PKG/boot/remove-orphaned-initrds
 chmod 755 $PKG/boot/remove-orphaned-initrds
 ( cd $PKG/usr/sbin ; ln -sf /boot/remove-orphaned-initrds . )
+cp -a $CWD/remove-orphaned-modules $PKG/boot
+chown root:root $PKG/boot/remove-orphaned-modules
+chmod 755 $PKG/boot/remove-orphaned-modules
+( cd $PKG/usr/sbin ; ln -sf /boot/remove-orphaned-modules . )
 
 find $PKG | xargs file | grep -e "executable" -e "shared object" \
   | grep ELF | cut -f 1 -d : | xargs strip --strip-unneeded 2> /dev/null

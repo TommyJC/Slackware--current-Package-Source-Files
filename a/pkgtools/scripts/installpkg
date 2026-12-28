@@ -298,6 +298,12 @@ while [ 0 ]; do
   fi
 done
 
+# $ROOT defined?
+if [ -n "$ROOT" ] && [ ! -d "$ROOT" ]; then
+  echo "Error: ROOT is set to '$ROOT', which is not a directory."
+  exit 1
+fi
+
 # Set the prefix for the package database directories (packages, scripts).
 ADM_DIR="$ROOT/var/lib/pkgtools"
 
@@ -323,7 +329,7 @@ done
 # what they like.
 for symlink in packages scripts setup ; do
   if [ ! -L $LOG_DIR/../$symlink -a ! -d $LOG_DIR/../$symlink ]; then
-    ( cd $LOG_DIR/.. ; ln -sf ../lib/pkgtools/$symlink . )
+    ( cd $LOG_DIR/.. && ln -sf ../lib/pkgtools/$symlink . )
   fi
 done
 
@@ -383,7 +389,7 @@ if [ "$MODE" = "warn" ]; then
       if grep ' rm -rf ' $TMP/scan${MCOOKIE}/install/doinst.sh 1>/dev/null 2>/dev/null ; then
         grep ' rm -rf ' $TMP/scan${MCOOKIE}/install/doinst.sh > $TMP/scan${MCOOKIE}/install/delete
         for f in `cat $TMP/scan${MCOOKIE}/install/delete | cut -f 3,7 -d ' ' | tr ' ' '/'`; do
-          f="/$f"
+          f="$ROOT/$f"
           if [ -f "$f" -o -L "$f" ]; then
             echo "$f"
           fi
@@ -395,7 +401,7 @@ if [ "$MODE" = "warn" ]; then
       ( cd $TMP ; rmdir scan${MCOOKIE} ) 2> /dev/null
     fi
     for f in `( $packagecompression -dc | tar tf - ) < $1 | grep -v 'drwx'`; do
-      f="/$f"
+      f="$ROOT/$f"
       if [ -f "$f" -o -L "$f" ]; then
         echo "$f"
       fi

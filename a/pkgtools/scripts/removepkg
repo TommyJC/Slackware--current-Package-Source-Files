@@ -162,6 +162,12 @@ pkgbase() {
 # This makes "sort" run much faster:
 export LC_ALL=C
 
+# $ROOT defined?
+if [ -n "$ROOT" ] && [ ! -d "$ROOT" ]; then
+  echo "Error: ROOT is set to '$ROOT', which is not a directory."
+  exit 1
+fi
+
 # Set the prefix for the package database directories (packages, scripts).
 ADM_DIR="$ROOT/var/lib/pkgtools"
 
@@ -449,7 +455,7 @@ remove_packages() {
     for symlink in removed_packages removed_scripts removed_uninstall_scripts ; do
      if [ ! -L $LOG_DIR/../$symlink ]; then
       rm -rf $LOG_DIR/../$symlink
-      ( cd $LOG_DIR/.. ; ln -sf pkgtools/$symlink . )
+      ( cd $LOG_DIR/.. && ln -sf pkgtools/$symlink . )
      fi
     done
     # Now that we know we have log directories, move the files:

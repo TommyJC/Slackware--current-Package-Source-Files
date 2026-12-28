@@ -1,0 +1,120 @@
+#!/bin/bash
+
+# Copyright 2026  Patrick J. Volkerding, Sebeka, Minnesota, USA
+# All rights reserved.
+#
+# Redistribution and use of this script, with or without modification, is
+# permitted provided that the following conditions are met:
+#
+# 1. Redistributions of this script must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+#  THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR IMPLIED
+#  WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+#  MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO
+#  EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+#  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+#  PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+#  OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+#  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+#  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+#  ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+# This script removes "orphaned" kernel module trees from /lib/modules: any
+# /lib/modules/<version> directory for which there is no matching kernel in
+# /boot (no /boot/vmlinuz-<version>). Such modules could never be loaded,
+# since there is no kernel left to load them.
+#
+# The kernel package's removepkg already removes the module tree that it
+# installed, but modules added out-of-band -- such as DKMS-built modules
+# (nvidia, etc.) -- are NOT removed when their kernel goes away, and get left
+# behind orphaned. This script cleans up those orphaned module trees. The
+# tree belonging to the currently running kernel is never removed, even if its
+# vmlinuz is somehow missing from /boot.
+#
+# In addition, this prunes the stale DKMS database records (/var/lib/dkms) for
+# those orphaned kernel versions, so that "dkms status" does not keep reporting
+# modules as installed for kernels that no longer exist.
+#
+# Usage: Run without any options to clean up orphaned modules:
+#
+# ./remove-orphaned-modules
+#
+# To see what would be removed without actually removing anything:
+#
+# ./remove-orphaned-modules --dry-run
+#
+# This script is suitable to run as a periodic cron job (perhaps weekly).
+
+RUNNING_KERNEL="$(uname -r)"
+ORPHANS_FOUND=false
+
+# --dry-run is the only supported option here:
+if [ ! -z "$1" -a ! "$1" = "--dry-run" ]; then
+  echo "Usage: $(basename $0) [--dry-run]"
+  exit 1
+fi
+
+# Remove orphaned module trees from /lib/modules:
+for modtree in /lib/modules/*/ ; do
+  if [ ! -d "$modtree" ]; then
+    continue
+  fi
+  VERSION="$(basename "$modtree")"
+  # Never remove the modules of the currently running kernel:
+  if [ "$VERSION" = "$RUNNING_KERNEL" ]; then
+    continue
+  fi
+  # Not an orphan if there is still a kernel in /boot that could load them:
+  if [ -e "/boot/vmlinuz-${VERSION}" ]; then
+    continue
+  fi
+  # This module tree is orphaned. Its kernel is gone, so none of the modules
+  # in it can be loaded; whatever is left (orphaned DKMS modules, leftover
+  # files) is junk, so remove the whole tree:
+  ORPHANS_FOUND=true
+  if [ "$1" = "--dry-run" ]; then
+    echo "Would remove orphaned module tree: /lib/modules/${VERSION}"
+  else
+    echo "Removing orphaned module tree: /lib/modules/${VERSION}"
+    rm -rf "$modtree"
+  fi
+done
+
+# Prune the stale DKMS database records for orphaned kernel versions:
+if [ -d /var/lib/dkms ]; then
+  for dkmsym in /var/lib/dkms/*/kernel-* ; do
+    # Only consider the kernel-* symlinks (this also skips a non-matching glob):
+    if [ ! -L "$dkmsym" ]; then
+      continue
+    fi
+    # The symlink is named kernel-<version>-<arch>. An arch never contains a
+    # dash, so the kernel version is everything between "kernel-" and the last
+    # dash. (This keeps 7.3.9 distinct from 7.3.9-smp.)
+    SYMNAME="$(basename "$dkmsym")"
+    DKMS_VERSION="${SYMNAME#kernel-}"
+    DKMS_VERSION="${DKMS_VERSION%-*}"
+    DKMS_MODULE="$(basename "$(dirname "$dkmsym")")"
+    # Skip the running kernel and any kernel still present in /boot:
+    if [ "$DKMS_VERSION" = "$RUNNING_KERNEL" ]; then
+      continue
+    fi
+    if [ -e "/boot/vmlinuz-${DKMS_VERSION}" ]; then
+      continue
+    fi
+    # This DKMS record belongs to an orphaned kernel. Remove the symlink and
+    # the build directory it points into:
+    ORPHANS_FOUND=true
+    if [ "$1" = "--dry-run" ]; then
+      echo "Would prune stale DKMS record for kernel ${DKMS_VERSION}: /var/lib/dkms/${DKMS_MODULE}/${SYMNAME}"
+    else
+      echo "Pruning stale DKMS record for kernel ${DKMS_VERSION}: /var/lib/dkms/${DKMS_MODULE}/${SYMNAME}"
+      rm -f "$dkmsym"
+      rm -rf "/var/lib/dkms/${DKMS_MODULE}"/*/"${DKMS_VERSION}"
+    fi
+  done
+fi
+
+if [ "$ORPHANS_FOUND" = "false" ]; then
+  echo "No orphaned kernel modules found."
+fi

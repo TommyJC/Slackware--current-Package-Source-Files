@@ -1,6 +1,6 @@
---- ./fonts.conf.in.orig	2025-07-01 23:46:34.000000000 -0500
-+++ ./fonts.conf.in	2025-09-11 13:32:41.652054082 -0500
-@@ -26,7 +26,17 @@
+--- ./fonts.conf.in.orig	2026-12-27 03:20:36.000000000 -0600
++++ ./fonts.conf.in	2026-12-27 14:42:54.210530961 -0600
+@@ -26,7 +26,16 @@
  
  @FC_DEFAULT_FONTS@
  	@FC_FONTPATH@
@@ -14,7 +14,6 @@
 +        so we will add them below:
 +-->
 +	<dir>~/.local/share/fonts</dir>
-+
- 	<!-- the following element will be removed in the future -->
- 	<dir>~/.fonts</dir>
  
+ <!--
+   Accept deprecated 'mono' alias, replacing it with 'monospace'

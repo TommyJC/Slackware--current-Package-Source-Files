@@ -42,6 +42,13 @@ AUTOGENERATE_INITRD=true
 # does not have a matching kernel version in /boot?
 AUTO_REMOVE_ORPHANED_INITRDS=true
 
+# Should we automatically remove "orphaned" kernel modules, i.e. module trees
+# in /lib/modules that do not have a matching kernel in /boot? Note that
+# removepkg already removes the kernel modules installed by a kernel package;
+# AUTO_REMOVE_ORPHANED_MODULES will also remove other orphaned modules, such as
+# those added by DKMS (and prune their stale /var/lib/dkms records).
+AUTO_REMOVE_ORPHANED_MODULES=true
+
 # Should we automatically clean up /boot/initrd-tree, if mkinitrd has left
 # such a directory behind after generating the initrd? The /boot/initrd-tree
 # directory can be useful for making a few changes and regenerating the

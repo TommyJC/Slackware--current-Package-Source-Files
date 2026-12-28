@@ -100,6 +100,17 @@ For more details see upgradepkg(8).
 EOF
 }
 
+# $ROOT defined?
+if [ -n "$ROOT" ] && [ ! -d "$ROOT" ]; then
+  echo "Error: ROOT is set to '$ROOT', which is not a directory."
+  exit 1
+fi
+if [ -d "$ROOT" ]; then
+  export ROOT
+else
+  unset ROOT
+fi
+
 # Set the prefix for the package database directories (packages, scripts).
 ADM_DIR="$ROOT/var/lib/pkgtools"
 
@@ -113,13 +124,6 @@ fi
 
 # This script expects an 022 umask:
 umask 022
-
-# $ROOT defined?
-if [ -d "$ROOT" ]; then
-  export ROOT
-else
-  unset ROOT
-fi
 
 # --help or no args?
 if [ "$1" = "" -o "$1" = "-help" -o "$1" = "--help" -o "$1" = "-?" ]; then
