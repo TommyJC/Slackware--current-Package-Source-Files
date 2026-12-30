@@ -21,8 +21,9 @@
 #  ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # This script removes initrds in the /boot directory if there's no kernel
-# in /boot with the same version. This keeps unused initrds from accumulating
-# and filling up the filesystem.
+# with the same version in /boot (or in any of the EXTRA_KERNEL_LOCATIONS
+# directories). This keeps unused initrds from accumulating and filling up
+# the filesystem.
 
 # Usage: Run without any options to clean up initrd orphans:
 #
@@ -42,6 +43,28 @@ if [ ! -z "$1" -a ! "$1" = "--dry-run" ]; then
   exit 1
 fi
 
+# Get EXTRA_KERNEL_LOCATIONS from /etc/default/geninitrd, unless it is
+# already defined in the environment:
+if [ -z "$EXTRA_KERNEL_LOCATIONS" -a -r /etc/default/geninitrd ]; then
+  . /etc/default/geninitrd
+fi
+
+# Is there a kernel of this version in /boot (which is always checked for
+# kernels), or in any of the EXTRA_KERNEL_LOCATIONS directories?
+kernel_exists() {
+  if [ -e "/boot/vmlinuz-$1" ]; then
+    return 0
+  fi
+  if [ ! -z "$EXTRA_KERNEL_LOCATIONS" ]; then
+    for kdir in $(echo "$EXTRA_KERNEL_LOCATIONS" | tr ':' ' '); do
+      if [ ! -z "$kdir" -a -e "$kdir/vmlinuz-$1" ]; then
+        return 0
+      fi
+    done
+  fi
+  return 1
+}
+
 cd /boot
 for initrd in initrd-*.img ; do
   if [ ! -r $initrd ]; then
@@ -53,7 +76,7 @@ for initrd in initrd-*.img ; do
   fi
   # Find the identifying portion of the initrd's filename:
   IDENTIFIER="$(basename $(echo $initrd | cut -f 2- -d -) .img)"
-  if [ ! -r vmlinuz-${IDENTIFIER} ]; then
+  if ! kernel_exists "$IDENTIFIER"; then
     ORPHANS_FOUND=true
     if [ "$1" = "--dry-run" ]; then
       echo "Would remove orphaned initrd: /boot/${initrd}"
@@ -73,7 +96,7 @@ if [ "$1" = "--dry-run" ]; then
       echo "Would remove dangling initrd symlink: /boot/${dangling_symlink}"
     else
       IDENTIFIER="$(basename $(echo $(readlink $dangling_symlink) | cut -f 2- -d -) .img)"
-      if [ ! -r vmlinuz-${IDENTIFIER} ]; then
+      if ! kernel_exists "$IDENTIFIER"; then
         echo "Would remove dangling initrd symlink: /boot/${dangling_symlink}"
       fi
     fi

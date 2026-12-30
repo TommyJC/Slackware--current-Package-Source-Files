@@ -25,7 +25,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=hplip
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-3}
+BUILD=${BUILD:-4}
 
 NUMJOBS=${NUMJOBS:-" -j$(expr $(nproc) + 1) "}
 
@@ -134,6 +134,9 @@ for pyfile in toolbox.py uiscan.py setup.py systray.py sendfax.py printsettings.
     sed -i '1a import os; os.environ.setdefault("RESOURCE_NAME", os.path.basename(__file__))' "$pyfile"
   fi
 done
+
+# Fix an identifier name so that firmware.py doesn't crash:
+cat $CWD/hplip.firmware.INTERACTIVE_MODE4-fix.patch | patch -p1 --verbose || exit 1
 
 # autoreconf will fail if these files do not exist:
 for file in NEWS README AUTHORS ChangeLog ; do

@@ -22,8 +22,22 @@
 
 # This script removes "orphaned" kernel module trees from /lib/modules: any
 # /lib/modules/<version> directory for which there is no matching kernel in
-# /boot (no /boot/vmlinuz-<version>). Such modules could never be loaded,
-# since there is no kernel left to load them.
+# /boot (which is always checked) or in any of the EXTRA_KERNEL_LOCATIONS
+# directories. Such modules could never be loaded, since there is no kernel
+# left to load them.
+#
+# A module tree is protected from removal if a kernel of that version can be
+# found in either of two ways:
+#
+#   1. There is a file named "vmlinuz-<version>" in /boot or in one of the
+#      EXTRA_KERNEL_LOCATIONS directories. An empty or junk-filled stub file
+#      works just as well as a real kernel here, so users can drop stubs in
+#      to protect module trees for kernels kept elsewhere.
+#
+#   2. Any file in /boot or in the EXTRA_KERNEL_LOCATIONS directories yields
+#      a matching kernel version banner when its contents are inspected.
+#      This protects module trees for kernels with arbitrary names, such as
+#      /boot/my-custom-kernel.
 #
 # The kernel package's removepkg already removes the module tree that it
 # installed, but modules added out-of-band -- such as DKMS-built modules
@@ -55,6 +69,60 @@ if [ ! -z "$1" -a ! "$1" = "--dry-run" ]; then
   exit 1
 fi
 
+# Get EXTRA_KERNEL_LOCATIONS from /etc/default/geninitrd, unless it is
+# already defined in the environment:
+if [ -z "$EXTRA_KERNEL_LOCATIONS" -a -r /etc/default/geninitrd ]; then
+  . /etc/default/geninitrd
+fi
+
+# Build a list of kernel versions extracted from the contents of every file
+# in /boot (which is always checked for kernels) and in any of the
+# EXTRA_KERNEL_LOCATIONS directories.  This protects module trees for kernels
+# with arbitrary names.  The extraction recipe is the same one geninitrd
+# uses.  A false hit here would be harmless: at worst it would protect a
+# /lib/modules/<garbage> directory that does not exist:
+KERNEL_VERSIONS=""
+KDIRS="/boot"
+if [ ! -z "$EXTRA_KERNEL_LOCATIONS" ]; then
+  for kdir in $(echo "$EXTRA_KERNEL_LOCATIONS" | tr ':' ' '); do
+    if [ ! -z "$kdir" -a -d "$kdir" ]; then
+      KDIRS="$KDIRS $kdir"
+    fi
+  done
+fi
+for kfile in $(find $KDIRS -type f 2>/dev/null); do
+  kversion="$(strings "$kfile" 2>/dev/null | grep '([^ ]*@[^ ]*) #' | cut -f1 -d' ' | head -n 1)"
+  if [ ! -z "$kversion" ]; then
+    KERNEL_VERSIONS="$KERNEL_VERSIONS $kversion"
+  fi
+done
+
+# Is there a kernel of this version in /boot (which is always checked for
+# kernels), or in any of the EXTRA_KERNEL_LOCATIONS directories?  A file
+# named "vmlinuz-<version>" is taken as a kernel of that version -- an empty
+# or junk-filled stub file works just as well as a real kernel, so users can
+# drop stubs in to protect module trees for kernels kept elsewhere.  Also,
+# any file whose contents yield a matching kernel version banner protects
+# that version's module tree:
+kernel_exists() {
+  if [ -e "/boot/vmlinuz-$1" ]; then
+    return 0
+  fi
+  if [ ! -z "$EXTRA_KERNEL_LOCATIONS" ]; then
+    for kdir in $(echo "$EXTRA_KERNEL_LOCATIONS" | tr ':' ' '); do
+      if [ ! -z "$kdir" -a -e "$kdir/vmlinuz-$1" ]; then
+        return 0
+      fi
+    done
+  fi
+  for kversion in $KERNEL_VERSIONS; do
+    if [ "$kversion" = "$1" ]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 # Remove orphaned module trees from /lib/modules:
 for modtree in /lib/modules/*/ ; do
   if [ ! -d "$modtree" ]; then
@@ -65,8 +133,8 @@ for modtree in /lib/modules/*/ ; do
   if [ "$VERSION" = "$RUNNING_KERNEL" ]; then
     continue
   fi
-  # Not an orphan if there is still a kernel in /boot that could load them:
-  if [ -e "/boot/vmlinuz-${VERSION}" ]; then
+  # Not an orphan if there is still a kernel that could load them:
+  if kernel_exists "$VERSION"; then
     continue
   fi
   # This module tree is orphaned. Its kernel is gone, so none of the modules
@@ -95,11 +163,11 @@ if [ -d /var/lib/dkms ]; then
     DKMS_VERSION="${SYMNAME#kernel-}"
     DKMS_VERSION="${DKMS_VERSION%-*}"
     DKMS_MODULE="$(basename "$(dirname "$dkmsym")")"
-    # Skip the running kernel and any kernel still present in /boot:
+    # Skip the running kernel and any kernel still present:
     if [ "$DKMS_VERSION" = "$RUNNING_KERNEL" ]; then
       continue
     fi
-    if [ -e "/boot/vmlinuz-${DKMS_VERSION}" ]; then
+    if kernel_exists "$DKMS_VERSION"; then
       continue
     fi
     # This DKMS record belongs to an orphaned kernel. Remove the symlink and

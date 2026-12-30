@@ -29,7 +29,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 PKGNAM=PyQt5
 SRCNAM=pyqt5
 VERSION=${VERSION:-$(echo $SRCNAM-*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-1}
+BUILD=${BUILD:-2}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -80,6 +80,9 @@ cd $TMP
 rm -rf ${SRCNAM}-$VERSION
 tar xvf $CWD/${SRCNAM}-$VERSION.tar.?z || exit 1
 cd ${SRCNAM}-$VERSION || exit 1
+
+# Patch from Arch Linux that fixes the hplip (and probably other things) crash:
+cat $CWD/fix-qcoreapplication-argc.patch | patch -p1 --verbose || exit 1
 
 chown -R root:root .
 find . \

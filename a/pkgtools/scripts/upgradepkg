@@ -447,7 +447,7 @@ for ARG; do
   fi
   # Now, the leftovers from the old package(s) can go.  Pretty simple, huh? :)
   ( flock 9 || exit 11
-    for rempkg in "$ADM_DIR/packages/"*"-$TIMESTAMP"; do
+    for rempkg in "$ADM_DIR/packages/$SHORT-"*"-$TIMESTAMP"; do
       if [ "$VERBOSE" = "verbose" ]; then
         /sbin/removepkg --verbose "${rempkg##*/}"
       elif ! [ $TERSE ]; then

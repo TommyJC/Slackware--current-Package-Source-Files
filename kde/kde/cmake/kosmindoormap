@@ -1,0 +1,11 @@
+mkdir cmake-build
+cd cmake-build
+  cmake \
+    "${KDE_BUILD_ARGS[@]}" \
+    "${KDE_QT6_ARGS[@]}" \
+    -DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON \
+    -Dprotobuf_MODULE_COMPATIBLE=ON \
+    -DBUILD_STANDALONE_APP=ON \
+    $KDE_OPT_ARGS \
+    ..
+

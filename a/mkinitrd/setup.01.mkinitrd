@@ -27,7 +27,7 @@ if [ -z "$INSIDE_INSTALLER" ]; then
   DRACUT_OPTS=${DRACUT_OPTS:-"--force --hostonly"}
   AUTOGENERATE_INITRD=${AUTOGENERATE_INITRD:-true}
   AUTO_REMOVE_ORPHANED_INITRDS=${AUTO_REMOVE_ORPHANED_INITRDS:-true}
-  AUTO_REMOVE_ORPHANED_MODULES=${AUTO_REMOVE_ORPHANED_MODULES:-true}
+  AUTO_REMOVE_ORPHANED_MODULES=${AUTO_REMOVE_ORPHANED_MODULES:-false}
   AUTO_REMOVE_INITRD_TREE=${AUTO_REMOVE_INITRD_TREE:-true}
   AUTO_UPDATE_GRUB=${AUTO_UPDATE_GRUB:-true}
   GENINITRD_DIALOG=${GENINITRD_DIALOG:-false}
@@ -40,7 +40,10 @@ else # these are the defaults when called from the installer:
   DRACUT_OPTS="--force --hostonly"
   AUTOGENERATE_INITRD=true
   AUTO_REMOVE_ORPHANED_INITRDS=true
-  AUTO_REMOVE_ORPHANED_MODULES=true
+  # Do not enable orphaned-module removal in this branch: it does not matter
+  # on a fresh install, and this branch also runs when someone re-runs the
+  # setup scripts from pkgtool on a running system, where it could do damage.
+  AUTO_REMOVE_ORPHANED_MODULES=false
   AUTO_REMOVE_INITRD_TREE=true
   AUTO_UPDATE_GRUB=true
   GENINITRD_DIALOG=true
