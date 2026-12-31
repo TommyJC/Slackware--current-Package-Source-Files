@@ -30,7 +30,7 @@ PKG=$TMP/package-openssh
 
 PKGNAM=openssh
 VERSION=${VERSION:-$(echo openssh-*.tar.?z | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-1}
+BUILD=${BUILD:-2}
 
 NUMJOBS=${NUMJOBS:-" -j$(expr $(nproc) + 1) "}
 
@@ -72,7 +72,7 @@ mkdir -p $PKG
 
 # Prepare the framework and extract the package:
 cd $TMP
-rm -rf $PKG openssh-$VERSION
+rm -rf $PKG openssh-$VERSION openssh-10.7p1
 tar xvf $CWD/openssh-$VERSION.tar.?z || tar xvf $CWD/openssh-$VERSION.tar.bz2 || exit 1
 # OpenSSH 10.7p2 was a quick fix for a wrong version number, but kept the wrong
 # version in the tarball's directory name. We'll fall back to the wrong name.
@@ -80,10 +80,13 @@ cd openssh-$VERSION || cd openssh-10.7p1 || exit 1
 chown -R root:root .
 
 # Restore support for tcpwrappers:
-zcat $CWD/openssh.tcp_wrappers.diff.gz | patch -p1 --verbose || exit 1
+cat $CWD/openssh.tcp_wrappers.diff | patch -p1 --verbose || exit 1
 
 # Enable PAM in sshd_config:
-zcat $CWD/sshd_config-pam.diff.gz | patch -p1 --verbose || exit 1
+cat $CWD/sshd_config-pam.diff | patch -p1 --verbose || exit 1
+
+# Load /etc/sshd/sshd_config.d/ plugins near the top of the file:
+cat $CWD/openssh.sshd_config.d.patch | patch -p1 --verbose || exit 1
 
 autoreconf -vif
 

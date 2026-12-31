@@ -1,0 +1,14 @@
+--- ./sshd_config.orig	2026-12-30 16:34:30.541860847 -0600
++++ ./sshd_config	2026-12-30 16:37:23.205722218 -0600
+@@ -10,6 +10,11 @@
+ # possible, but leave them commented.  Uncommented options override the
+ # default value.
+ 
++# Include custom /etc/sshd/sshd_config.d/ drop-ins.
++# Since most directives use the first value encountered, these *.conf files
++# can override options that are set later in this file.
++Include /etc/ssh/sshd_config.d/*.conf
++
+ #Port 22
+ #AddressFamily any
+ #ListenAddress 0.0.0.0

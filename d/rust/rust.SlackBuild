@@ -27,7 +27,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 PKGNAM=rust
 SRCNAM=rustc
 VERSION=${VERSION:-1.101.0}
-BUILD=${BUILD:-1}
+BUILD=${BUILD:-2}
 
 # Include the massive documentation in the package?
 RUSTDOCS=${RUSTDOCS:-NO}
@@ -42,6 +42,11 @@ fi
 # Set this to YES to build with the system LLVM, or NO to use the bundled LLVM.
 SYSTEM_LLVM=${SYSTEM_LLVM:-NO}
 
+# If YES, when building for x86_64, also build the 32-bit x86 (i686)
+# standard library, so that the package is able to produce 32-bit binaries
+# out of the box.
+X86=${X86:-YES}
+
 # Bootstrap variables (might not be kept updated for latest Rust):
 RSTAGE0_VERSION=${RSTAGE0_VERSION:-1.100.0}
 RSTAGE0_DIR=${RSTAGE0_DIR:-2026-11-12}
@@ -53,7 +58,6 @@ MARCH=$( uname -m )
 if [ -z "$ARCH" ]; then
   case "$MARCH" in
     i?86)    export ARCH=i686 ;;
-    armv7hl) export ARCH=$MARCH ;;
     arm*)    export ARCH=arm ;;
     # Unless $ARCH is already set, use uname -m for all other archs:
     *)       export ARCH=$MARCH ;;
@@ -84,43 +88,6 @@ else
   LOCAL_BOOTSTRAP=yes
 fi
 
-# https://forge.rust-lang.org/platform-support.html
-# Bootstrapping ARCH:
-if [ "$ARCH" = "i586" ]; then
-  if [ "$LOCAL_BOOTSTRAP" = "yes" ] ; then
-    if rustc -Vv | grep host | grep i586 > /dev/null ; then
-      BARCH="$ARCH"
-    else
-      BARCH="i686"
-      if case "$( uname -m )" in i586) true ;; *) false ;; esac ; then
-        echo "rust must be bootstrapped from an i686 machine"
-        exit 1
-      fi
-    fi
-  else
-    # i586 must be built on a i686 machine, since the bootstrap compiler is i686
-    BARCH="i686"
-    if case "$( uname -m )" in i586) true ;; *) false ;; esac ; then
-      echo "rust must be bootstrapped from an i686 machine"
-      exit 1
-    fi
-  fi
-  TARCH="$ARCH"
-elif [ "$ARCH" = "armv7hl" ]; then
-  BARCH="armv7"
-  TARCH="$BARCH"
-else
-  BARCH="$ARCH"
-  TARCH="$ARCH"
-fi
-
-# Bootstrapping ABI:
-if [ "$ARCH" = "armv7hl" ]; then
-  BABI="gnueabihf"
-else
-  BABI="gnu"
-fi
-
 TMP=${TMP:-/tmp}
 OUTPUT=${OUTPUT:-$TMP}
 PKG=$TMP/package-$PKGNAM
@@ -135,8 +102,6 @@ elif [ "$ARCH" = "i686" ]; then
   LIBDIRSUFFIX=""
 elif [ "$ARCH" = "x86_64" ]; then
   LIBDIRSUFFIX="64"
-elif [ "$ARCH" = "armv7hl" ]; then
-  LIBDIRSUFFIX=""
 else
   LIBDIRSUFFIX=""
 fi
@@ -163,11 +128,17 @@ if [ "$LOCAL_BOOTSTRAP" != "yes" ] ; then
   # rust requires bootstrapping with the previous rust version.
   # versions are defined in src/stage0.txt.
   mkdir -p build/cache/$RSTAGE0_DIR
-  cp $CWD/$PKGNAM-std-$RSTAGE0_VERSION-$BARCH-unknown-linux-gnu.tar.?z \
-     $CWD/$SRCNAM-$RSTAGE0_VERSION-$BARCH-unknown-linux-gnu.tar.?z \
+  cp $CWD/$PKGNAM-std-$RSTAGE0_VERSION-$ARCH-unknown-linux-gnu.tar.?z \
+     $CWD/$SRCNAM-$RSTAGE0_VERSION-$ARCH-unknown-linux-gnu.tar.?z \
      build/cache/$RSTAGE0_DIR
   mkdir -p build/cache/$CSTAGE0_DIR
-  cp $CWD/cargo-$CSTAGE0_VERSION-$BARCH-unknown-linux-gnu.tar.?z build/cache/$CSTAGE0_DIR
+  cp $CWD/cargo-$CSTAGE0_VERSION-$ARCH-unknown-linux-gnu.tar.?z build/cache/$CSTAGE0_DIR
+fi
+
+# If requested, add the i686 target on x86_64:
+X86_TARGET=""
+if [ "$ARCH" = "x86_64" -a "$X86" = "YES" ]; then
+  X86_TARGET=", \"i686-unknown-linux-gnu\""
 fi
 
 # Build configuration:
@@ -181,9 +152,9 @@ download-ci-llvm = false
 libzstd = true
 
 [build]
-build = "$BARCH-unknown-linux-$BABI"
-host = ["$TARCH-unknown-linux-$BABI"]
-target = ["$TARCH-unknown-linux-$BABI", "wasm32-unknown-unknown"]
+build = "$ARCH-unknown-linux-gnu"
+host = ["$ARCH-unknown-linux-gnu"]
+target = ["$ARCH-unknown-linux-gnu", "wasm32-unknown-unknown"$X86_TARGET]
 tools = ["analysis", "cargo", "clippy", "rustfmt", "rust-src", "rust-analyzer", "rust-demangler", "rustdoc", "wasm-component-ld"]
 submodules = false
 vendor = true
@@ -215,16 +186,10 @@ EOF
 if [ "${SYSTEM_LLVM}" = "YES" ]; then
   cat << EOF >> bootstrap.toml
 # Add this stuff to build with the system LLVM:
-[target.i586-unknown-linux-gnu]
-llvm-config = "/usr/bin/llvm-config"
-
 [target.i686-unknown-linux-gnu]
 llvm-config = "/usr/bin/llvm-config"
 
 [target.x86_64-unknown-linux-gnu]
-llvm-config = "/usr/bin/llvm-config"
-
-[target.armv7-unknown-linux-gnueabihf]
 llvm-config = "/usr/bin/llvm-config"
 EOF
 fi
@@ -241,23 +206,6 @@ find -L . \
   -o -perm 440 -o -perm 400 \) -exec chmod 644 {} \+
 
 export PKG_CONFIG_ALLOW_CROSS=1
-
-if [ "$BARCH" = "i586" ] ; then
-  # when bootstrapping from i586 (rust already installed), also build a i686
-  # rustlib:
-  sed -i 's/^target =.*$/target = ["i686-unknown-linux-gnu"]/' bootstrap.toml
-elif [ "$BARCH" = "i686" ] ; then
-  if [ "$TARCH" = "i586" ] ; then
-    # this will cause some messages like:
-    # warning: redundant linker flag specified for library `m`
-    # but will keep the build from falling over when doing the stage1 compiler
-    # linking for the i586 compiler. seems the correct flags don't get passed
-    # through and we end up failures like:
-    # error: linking with `clang` failed: exit code: 1
-    # /tmp/SBo/rustc-1.20.0-src/build/i686-unknown-linux-gnu/stage1-rustc/i586-unknown-linux-gnu/release/deps/librustc_llvm-4ab259c9aed547db.so: undefined reference to `xxx`
-    export RUSTFLAGS="$RUSTFLAGS -C link-args=-lrt -ldl -lcurses -lpthread -lz -lm"
-  fi
-fi
 
 # Fix path to the rust libraries in rust-analyzer:
 if [ -r src/tools/rust-analyzer/crates/rust-analyzer/src/config.rs ]; then

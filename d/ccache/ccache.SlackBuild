@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright 2008, 2009, 2010, 2011, 2017, 2018, 2020, 2024, 2025  Patrick J. Volkerding, Sebeka, MN, USA
+# Copyright 2008, 2009, 2010, 2011, 2017, 2018, 2020, 2024, 2025, 2026  Patrick J. Volkerding, Sebeka, MN, USA
 # All rights reserved.
 #
 # Redistribution and use of this script, with or without modification, is
@@ -24,7 +24,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PKGNAM=ccache
 VERSION=${VERSION:-$(echo $PKGNAM-*.tar.xz | rev | cut -f 3- -d . | cut -f 1 -d - | rev)}
-BUILD=${BUILD:-1}
+BUILD=${BUILD:-2}
 
 # Automatically determine the architecture we're building on:
 if [ -z "$ARCH" ]; then
@@ -95,6 +95,23 @@ cd cmake-build
   make install DESTDIR=$PKG || exit 1
 cd ..
 
+# Make a symlink tree so that ccache can masquerade as the compiler:
+mkdir -p $PKG/usr/lib${LIBDIRSUFFIX}/ccache/bin
+for compiler in c++ g++ cc clang clang++ gcc ; do
+  ln -sf /usr/bin/ccache $PKG/usr/lib${LIBDIRSUFFIX}/ccache/bin/${compiler}
+  ln -sf /usr/bin/ccache $PKG/usr/lib${LIBDIRSUFFIX}/ccache/bin/${ARCH}-slackware-linux-${compiler}
+done
+
+# Add profile scripts that put the symlink tree at the head of the $PATH.
+# These will need to be made executable by the user.
+mkdir -p $PKG/etc/profile.d
+cp -a $CWD/zz-ccache.sh $PKG/etc/profile.d/zz-ccache.sh.new
+cp -a $CWD/zz-ccache.csh $PKG/etc/profile.d/zz-ccache.csh.new
+# Account for lib${LIBDIRSUFFIX}:
+sed -i "s|/lib/|/lib${LIBDIRSUFFIX}/|g" $PKG/etc/profile.d/zz-ccache.*
+chown root:root $PKG/etc/profile.d/*
+chmod 644 $PKG/etc/profile.d/*
+
 # Compress and link manpages, if any:
 if [ -d $PKG/usr/man ]; then
   ( cd $PKG/usr/man
@@ -132,6 +149,7 @@ find $PKG | xargs file | grep -e "executable" -e "shared object" \
   | grep ELF | cut -f 1 -d : | xargs strip --strip-unneeded 2> /dev/null
 
 mkdir -p $PKG/install
+cat $CWD/doinst.sh > $PKG/install/doinst.sh
 cat $CWD/slack-desc > $PKG/install/slack-desc
 
 # Build the package:
